@@ -4,6 +4,7 @@
 
 import { PIANO_CHORDS } from './data.mjs';
 import { detectPitchYIN, freqToNoteInfo, normalizeChordName, pitchToFreq } from './engine.mjs';
+import { t } from './i18n.mjs';
 
 let sharedAudioCtx = null;
 let melodyStopFn = null;
@@ -175,11 +176,9 @@ export function playMelodyPreview(notes, optionsOrBpm = 110, onStep = null, onDo
   return melodyStopFn;
 }
 
-export async function startMicTuner(onReading, onError) {
+export async function startMicTuner(onReading, onError, lang = 'de') {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    onError(
-      'Mikrofon ist in diesem Browser-Kontext gesperrt. Auf dem Handy ist für das Stimmgerät HTTPS (oder localhost) nötig.'
-    );
+    onError(t(lang, 'micBlockedHttps'));
     return () => {};
   }
 
@@ -222,8 +221,8 @@ export async function startMicTuner(onReading, onError) {
   } catch (err) {
     onError(
       err && err.name === 'NotAllowedError'
-        ? 'Mikrofon-Zugriff wurde abgelehnt. Bitte im Browser erlauben.'
-        : 'Mikrofon konnte nicht gestartet werden: ' + (err?.message || 'Unbekannter Fehler')
+        ? t(lang, 'micDenied')
+        : t(lang, 'micFailed', { msg: err?.message || 'Unknown error' })
     );
     return () => {};
   }

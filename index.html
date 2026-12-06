@@ -19,16 +19,17 @@
       <span class="brand-icon" aria-hidden="true">🎵</span>
       <div>
         <h1>Tono</h1>
-        <p class="subtitle">Gitarre, Klavier &amp; Blockflöte</p>
+        <p id="app-subtitle" class="subtitle">Gitarre, Klavier &amp; Blockflöte</p>
       </div>
     </div>
-    <nav class="main-nav" aria-label="Hauptnavigation">
+    <nav class="main-nav" aria-label="Main navigation">
       <button id="nav-songs" class="nav-btn active" type="button">Lieder</button>
       <button id="nav-tuner" class="nav-btn" type="button">Stimmgerät</button>
       <button id="nav-add" class="nav-btn nav-add" type="button">+ Eigenes Lied</button>
-      <button id="btn-notation" class="nav-btn" type="button" title="Tonnamen umschalten (International vs. Deutsch H/B)">INT (B/Bb)</button>
-      <button id="btn-wakelock" class="nav-btn" type="button" title="Display beim Üben wach halten">☀️ Wach halten</button>
-      <button id="btn-stand-mode" class="nav-btn" type="button" title="Seitenleiste für den Notenständer ausblenden">📖 Notenständer</button>
+      <button id="btn-lang" class="nav-btn" type="button" title="Sprache / Language">DE / EN</button>
+      <button id="btn-notation" class="nav-btn" type="button" title="Tonnamen umschalten">INT (B/Bb)</button>
+      <button id="btn-wakelock" class="nav-btn" type="button" title="Display wach halten">☀️ Wach halten</button>
+      <button id="btn-stand-mode" class="nav-btn" type="button" title="Notenständer">📖 Notenständer</button>
     </nav>
   </header>
 
@@ -39,8 +40,8 @@
         <input
           id="song-search"
           type="search"
-          placeholder="Lied suchen (z. B. Entchen, Tannenbaum, Shake It Off)..."
-          aria-label="Lied suchen"
+          placeholder="Lied suchen..."
+          aria-label="Search songs"
         />
         <div class="filter-pills" id="category-pills">
           <button type="button" class="pill active" data-cat="Alle">Alle</button>
@@ -69,8 +70,8 @@
       <div class="tuner-card">
         <div class="tuner-header">
           <div>
-            <h2>Stimmgerät</h2>
-            <p class="muted">Mikrofon einschalten oder Referenzton antippen</p>
+            <h2 id="tuner-title">Stimmgerät</h2>
+            <p id="tuner-subtitle" class="muted">Mikrofon einschalten oder Referenzton antippen</p>
           </div>
           <button id="tuner-toggle-btn" type="button" class="primary-btn">Mikrofon starten</button>
         </div>
@@ -93,9 +94,9 @@
             <div id="tuner-needle" class="meter-needle" style="left: 50%"></div>
           </div>
           <div class="meter-labels">
-            <span>zu tief (-50)</span>
+            <span id="tuner-flat-lbl">zu tief (-50)</span>
             <span id="tuner-cents" class="tuner-cents">0 Cent</span>
-            <span>zu hoch (+50)</span>
+            <span id="tuner-sharp-lbl">zu hoch (+50)</span>
           </div>
         </div>
 
@@ -109,28 +110,28 @@
     <div class="modal-card">
       <div class="modal-head">
         <h2 id="modal-title">Eigenes Lied hinzufügen</h2>
-        <button id="modal-close" type="button" class="icon-btn" aria-label="Schließen">✕</button>
+        <button id="modal-close" type="button" class="icon-btn" aria-label="Close">✕</button>
       </div>
       <form id="custom-song-form" class="custom-form">
         <label>
-          Titel
+          <span id="lbl-field-title">Titel</span>
           <input id="custom-title" type="text" required placeholder="z. B. Mein Lieblingslied" />
         </label>
         <div class="form-row">
           <label>
-            Künstler / Herkunft
+            <span id="lbl-field-artist">Künstler / Herkunft</span>
             <input id="custom-artist" type="text" placeholder="z. B. Eigene Sammlung" />
           </label>
           <label>
-            Format
+            <span id="lbl-field-format">Format</span>
             <select id="custom-format">
-              <option value="chordpro">Akkorde + Text (ChordPro)</option>
-              <option value="abc">Noten + Flötengriffe (ABC)</option>
+              <option id="opt-chordpro" value="chordpro">Akkorde + Text (ChordPro)</option>
+              <option id="opt-abc" value="abc">Noten + Flötengriffe (ABC)</option>
             </select>
           </label>
         </div>
         <label>
-          Inhalt
+          <span id="lbl-field-body">Inhalt</span>
           <textarea
             id="custom-body"
             rows="7"
@@ -138,9 +139,7 @@
             placeholder="[C]Mein Text hier [G]weiter..."
           ></textarea>
         </label>
-        <p class="form-hint" id="custom-hint">
-          Tipp für ChordPro: Akkorde in eckige Klammern setzen, z. B. <code>[Am]Erste Zeile [C]weiter</code> oder Akkordtakte mit <code>|</code> trennen.
-        </p>
+        <p class="form-hint" id="custom-hint"></p>
         <input id="import-songs-input" type="file" accept=".json" class="hidden" />
         <div id="import-status" class="form-hint"></div>
         <div class="modal-actions">
@@ -148,7 +147,7 @@
             <button type="button" id="btn-import-songs" class="secondary-btn">Importieren (JSON)</button>
             <button type="button" id="btn-export-songs" class="secondary-btn">Exportieren (JSON)</button>
           </div>
-          <button type="submit" class="primary-btn">Lied speichern</button>
+          <button type="submit" id="btn-save-song" class="primary-btn">Lied speichern</button>
         </div>
       </form>
     </div>

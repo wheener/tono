@@ -1,31 +1,40 @@
 # Tono
 
-Offline-fähige Web-App (PWA) für Gitarre, Klavier und Sopran-Blockflöte inklusive Stimmgerät und Übungsfunktionen
+Offline-capable Progressive Web App (PWA) for guitar, piano, and soprano recorder with sheet music, interactive playback, and a built-in chromatic tuner
 
-## Funktionen
+**Live App:** [https://wheener.github.io/tono/](https://wheener.github.io/tono/)
 
-- **Instrumente:** Umschaltbar zwischen Gitarre, Klavier und Blockflöte (Barock / Deutsch)
-- **Live-Abspielen:** Tempo-Regler (50 - 125 %), 4er-Einzähler, Loop und Akkord-Begleitung
-- **Gitarren-Kapo:** Automatischer Kapodaster-Vorschlag gegen schwere Barré-Griffe
-- **Blockflöten-Kontrolle:** Mikrofon prüft gespielte Melodietöne Schritt für Schritt
-- **Notenständer:** Seitenleiste ausblenden, Display wach halten, Tonnamen DE (`H/B`) / INT (`B/Bb`)
-- **Teilen:** Eigene Lieder als JSON exportieren und wieder importieren
-- **Stimmgerät:** Chromatisch sowie Voreinstellungen für Gitarre und Blockflöte
+## Features
 
-## Lokal starten
+- **Switchable Instruments:** Toggle seamlessly between guitar chords, piano keys, and soprano recorder fingerings (Baroque & German)
+- **31 Built-In Songs:** German and English children's songs, classics, and Christmas carols with full melody, chords, and lyrics
+- **Interactive Playback:** Adjustable tempo (50 - 125 %), 4-beat count-in, loop mode, chord accompaniment, and live note highlighting
+- **Guitar Capo Assistant:** Automatically suggests capo frets to avoid difficult barre chords
+- **Recorder Pitch Check:** Live microphone practice mode verifies played notes step by step
+- **Music Stand Ready:** Toggleable sheet music, key transposer (-6 to +6), DE (`H/B`) / INT (`B/Bb`) note naming, DE / EN UI language switch, Wake Lock, and stand mode
+- **Built-In Tuner:** Chromatic tuner plus presets for guitar (`E-A-D-G-B-E`) and C-major soprano recorder
+- **Custom Songs:** Add ChordPro or ABC songs locally and share via JSON export/import
+
+## Run Locally
 
 ```bash
 node server.mjs
 ```
 
-Danach im Browser öffnen: `http://localhost:3005`
+Open `http://localhost:3005` in your browser
 
-## Kostenlos über GitHub Pages (`https://wheener.github.io/tono/`)
+## Run Tests
 
-1. Repository `tono` auf GitHub anlegen und diesen Ordner auf `main` pushen
-2. Unter **Settings - Pages** als Source **GitHub Actions** wählen
-3. Der Workflow `.github/workflows/pages.yml` veröffentlicht die App automatisch per HTTPS
+```bash
+node --test test/engine.test.mjs
+```
 
-## Als Android-APK verpacken
+## Deploy to GitHub Pages
 
-Mit **Capacitor** (`npx cap init`, `npx cap add android`) lässt sich der Web-Ordner direkt als eigenständige Android-App ohne Server bauen
+1. Push to the `main` branch on GitHub
+2. Under **Settings - Pages**, select **GitHub Actions** as the source
+3. The workflow `.github/workflows/pages.yml` deploys automatically over HTTPS
+
+## Package as Android APK
+
+Use **Capacitor 6** (`npx cap init`, `npx cap add android`) to bundle the web folder into a standalone offline Android APK

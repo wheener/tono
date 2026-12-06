@@ -337,6 +337,7 @@ w:Oh what fun it is to ride in a one-horse o-pen sleigh!`
     type: 'abc',
     bpm: 148,
     infoNote: 'Test-Hinweis: Vereinfachtes Refrain-Motiv ohne Liedtext zum Testen aller Instrumente (Gitarre, Klavier, Blockflöte & Abspielen). Für eine Veröffentlichung wäre eine Musikverlags-Lizenz nötig.',
+    infoNoteEn: 'Test note: Simplified chorus motif without lyrics to test all instruments (guitar, piano, recorder & playback). Publishing full copyrighted melodies requires a publisher license.',
     abc: `T:Shake It Off (Refrain-Motiv)
 M:4/4
 L:1/4

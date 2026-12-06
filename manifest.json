@@ -1,7 +1,7 @@
 {
-  "name": "Tono - Gitarre, Klavier & Blockflöte",
+  "name": "Tono - Guitar, Piano & Recorder",
   "short_name": "Tono",
-  "description": "Griffe, Akkorde, Noten und Stimmgerät für Gitarre, Klavier und Blockflöte.",
+  "description": "Offline PWA showing switchable chords, fingerings, sheet music, and a chromatic tuner for guitar, piano, and recorder.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4f6fb",

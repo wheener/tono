@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { GUITAR_CHORDS, PIANO_CHORDS, RECORDER_FINGERINGS, SONGS } from '../src/data.mjs';
+import { STRINGS, detectDefaultLang, t, tCategory } from '../src/i18n.mjs';
 import {
   detectPitchYIN,
   formatChordLabel,
@@ -202,4 +203,18 @@ test('mergeImportedSongs imports valid songs, deduplicates, and ignores invalid 
   assert.equal(res.merged[1].title, 'Neues Lied');
   assert.equal(res.merged[1].category, 'Eigene');
   assert.equal(res.merged[1].isCustom, true);
+});
+
+test('i18n DE and EN dictionaries match completely and format strings', () => {
+  const deKeys = Object.keys(STRINGS.de).sort();
+  const enKeys = Object.keys(STRINGS.en).sort();
+  assert.deepEqual(enKeys, deKeys);
+
+  assert.equal(detectDefaultLang('de-DE'), 'de');
+  assert.equal(detectDefaultLang('en-US'), 'en');
+  assert.equal(detectDefaultLang('fr-FR'), 'en');
+
+  assert.equal(t('en', 'capoTip', { capo: 3, saved: 1 }), '💡 Tip: Capo fret 3 saves 1 barre chord(s)');
+  assert.equal(tCategory('Kinderlieder', 'en'), 'Kids');
+  assert.equal(tCategory('Kinderlieder', 'de'), 'Kinderlieder');
 });

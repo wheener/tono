@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tono-v1';
+const CACHE_NAME = 'tono-v2';
 const ASSETS = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const ASSETS = [
   './icon.svg',
   './src/data.mjs',
   './src/engine.mjs',
+  './src/i18n.mjs',
   './src/renderers.mjs',
   './src/tuner.mjs'
 ];

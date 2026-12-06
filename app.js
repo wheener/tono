@@ -14,6 +14,7 @@ import {
   transposeNote,
   transposeParsedSong
 } from './src/engine.mjs';
+import { detectDefaultLang, t, tCategory } from './src/i18n.mjs';
 import {
   renderGuitarChordSvg,
   renderPianoChordSvg,
@@ -43,6 +44,7 @@ const state = {
   showNotes: true,
   transpose: 0,
   guitarCapo: 0,
+  lang: prefs.lang || detectDefaultLang(typeof navigator !== 'undefined' ? navigator.language : 'de'),
   recorderSystem: prefs.recorderSystem || 'baroque',
   notation: prefs.notation || 'intl', // 'intl' | 'de'
   tempoPct: prefs.tempoPct || 100,
@@ -107,6 +109,7 @@ function savePrefs() {
   localStorage.setItem(
     PREFS_KEY,
     JSON.stringify({
+      lang: state.lang,
       notation: state.notation,
       tempoPct: state.tempoPct,
       countIn: state.countIn,
@@ -115,6 +118,10 @@ function savePrefs() {
       recorderSystem: state.recorderSystem
     })
   );
+}
+
+function tr(key, params = {}) {
+  return t(state.lang, key, params);
 }
 
 function isFavorite(songId) {
@@ -185,11 +192,105 @@ function stopAllPlaybackAndPractice() {
   stopPracticeMic();
 }
 
+function updateCustomFormatHint() {
+  const format = document.getElementById('custom-format')?.value || 'chordpro';
+  const body = document.getElementById('custom-body');
+  const hint = document.getElementById('custom-hint');
+  if (!body || !hint) return;
+  if (format === 'abc') {
+    body.placeholder = 'K:C\n"C" C D E F | "G" G2 G2 |\nw:Lyrics...';
+    hint.innerHTML = tr('hintAbc');
+  } else {
+    body.placeholder = tr('bodyPhChordPro');
+    hint.innerHTML = tr('hintChordPro');
+  }
+}
+
+function applyStaticTranslations() {
+  document.documentElement.lang = state.lang;
+  document.title = tr('appTitle');
+
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+
+  setText('app-subtitle', tr('appSubtitle'));
+  setText('nav-songs', tr('navSongs'));
+  setText('nav-tuner', tr('navTuner'));
+  setText('nav-add', tr('navAdd'));
+
+  const langBtn = document.getElementById('btn-lang');
+  if (langBtn) {
+    langBtn.textContent = state.lang === 'en' ? 'EN / DE' : 'DE / EN';
+    langBtn.title = tr('langTitle');
+    langBtn.classList.toggle('active', state.lang === 'en');
+  }
+
+  const notationBtn = document.getElementById('btn-notation');
+  if (notationBtn) {
+    notationBtn.title = tr('notationTitle');
+  }
+
+  const wakeBtn = document.getElementById('btn-wakelock');
+  if (wakeBtn) {
+    wakeBtn.textContent = state.wakeLockEnabled ? tr('wakeActive') : tr('wakeHold');
+  }
+
+  const standBtn = document.getElementById('btn-stand-mode');
+  if (standBtn) {
+    standBtn.textContent = state.standMode ? tr('standClose') : tr('standOpen');
+  }
+
+  const searchInput = document.getElementById('song-search');
+  if (searchInput) searchInput.placeholder = tr('searchPlaceholder');
+
+  document.querySelectorAll('#category-pills [data-cat]').forEach((btn) => {
+    btn.textContent = tCategory(btn.dataset.cat, state.lang);
+  });
+
+  setText('tuner-title', tr('tunerTitle'));
+  setText('tuner-subtitle', tr('tunerSubtitle'));
+  const tunerBtn = document.getElementById('tuner-toggle-btn');
+  if (tunerBtn) {
+    tunerBtn.textContent = state.tunerActive ? tr('micStop') : tr('micStart');
+  }
+
+  document.querySelectorAll('#tuner-presets [data-preset]').forEach((btn) => {
+    const p = btn.dataset.preset;
+    if (p === 'chromatic') btn.textContent = tr('presetChromatic');
+    else if (p === 'guitar') btn.textContent = tr('presetGuitar');
+    else if (p === 'recorder') btn.textContent = tr('presetRecorder');
+  });
+
+  setText('tuner-flat-lbl', tr('flatLabel'));
+  setText('tuner-sharp-lbl', tr('sharpLabel'));
+  if (!state.tunerActive) {
+    setText('tuner-cents', `0 ${tr('centUnit')}`);
+  }
+
+  setText('modal-title', tr('modalTitle'));
+  setText('lbl-field-title', tr('fieldTitle'));
+  const titleIn = document.getElementById('custom-title');
+  if (titleIn) titleIn.placeholder = tr('fieldTitlePh');
+  setText('lbl-field-artist', tr('fieldArtist'));
+  const artistIn = document.getElementById('custom-artist');
+  if (artistIn) artistIn.placeholder = tr('fieldArtistPh');
+  setText('lbl-field-format', tr('fieldFormat'));
+  setText('opt-chordpro', tr('formatChordPro'));
+  setText('opt-abc', tr('formatAbc'));
+  setText('lbl-field-body', tr('fieldBody'));
+  setText('btn-import-songs', tr('btnImport'));
+  setText('btn-export-songs', tr('btnExport'));
+  setText('btn-save-song', tr('btnSave'));
+  updateCustomFormatHint();
+}
+
 function renderSongList() {
   const listEl = document.getElementById('song-list');
   const items = filteredSongs();
   if (items.length === 0) {
-    listEl.innerHTML = `<li class="muted">Keine Lieder gefunden.</li>`;
+    listEl.innerHTML = `<li class="muted">${esc(tr('noSongsFound'))}</li>`;
     return;
   }
 
@@ -198,16 +299,16 @@ function renderSongList() {
       const active = song.id === state.selectedSongId ? 'active' : '';
       const favActive = isFavorite(song.id) ? 'active' : '';
       const badgeClass = song.category === 'Pop' ? 'badge badge-pop' : 'badge';
-      const badgeLabel = song.type === 'abc' ? 'Melodie + Akkorde' : 'Akkordfolge';
+      const badgeLabel = song.type === 'abc' ? tr('badgeMelody') : tr('badgeChords');
       return `<li class="song-item-row">
         <button type="button" class="song-item ${active}" data-song-id="${esc(song.id)}">
           <div>
             <span class="song-item-title">${esc(song.title)}</span>
-            <span class="song-item-meta">${esc(song.artist)} - ${esc(song.category)}</span>
+            <span class="song-item-meta">${esc(song.artist)} - ${esc(tCategory(song.category, state.lang))}</span>
           </div>
-          <span class="${badgeClass}">${badgeLabel}</span>
+          <span class="${badgeClass}">${esc(badgeLabel)}</span>
         </button>
-        <button type="button" class="fav-btn ${favActive}" data-fav-id="${esc(song.id)}" aria-label="Favorit umschalten" title="Als Favorit speichern">
+        <button type="button" class="fav-btn ${favActive}" data-fav-id="${esc(song.id)}" aria-label="${esc(tr('favoriteToggleTitle'))}" title="${esc(tr('favoriteToggleTitle'))}">
           ${isFavorite(song.id) ? '★' : '☆'}
         </button>
       </li>`;
@@ -299,7 +400,7 @@ function highlightPlayingStep(idx, notes) {
   const liveWrap = document.getElementById('live-piano-wrap');
 
   if (idx < 0 || !notes || !notes[idx]) {
-    if (liveStatus) liveStatus.textContent = 'Tippe einen Ton an oder starte "Melodie vorhören"';
+    if (liveStatus) liveStatus.textContent = tr('livePianoHint');
     return;
   }
 
@@ -333,7 +434,9 @@ function highlightPlayingStep(idx, notes) {
   if (liveStatus) {
     const pitchLabel = formatPitchShort(note.pitch, state.notation);
     const chordLabel = activeChord ? formatChordLabel(activeChord, state.notation) : '';
-    liveStatus.textContent = `Aktueller Ton: ${pitchLabel}${chordLabel ? ` - Akkord: ${chordLabel}` : ''}`;
+    liveStatus.textContent =
+      tr('livePianoStatus', { pitch: pitchLabel }) +
+      (chordLabel ? tr('livePianoChordPart', { chord: chordLabel }) : '');
   }
 }
 
@@ -341,7 +444,7 @@ function renderSongDetail() {
   const detailEl = document.getElementById('song-detail');
   const song = allSongs().find((s) => s.id === state.selectedSongId) || filteredSongs()[0];
   if (!song) {
-    detailEl.innerHTML = `<p class="muted">Bitte ein Lied auswählen.</p>`;
+    detailEl.innerHTML = `<p class="muted">${esc(tr('selectSong'))}</p>`;
     return;
   }
 
@@ -361,70 +464,71 @@ function renderSongDetail() {
     <div class="song-head">
       <div>
         <h2>${esc(song.title)}</h2>
-        <p class="muted">${esc(song.artist)} - ${esc(song.category)}${keyLabel ? ` - Tonart: ${esc(keyLabel)}` : ''}</p>
+        <p class="muted">${esc(song.artist)} - ${esc(tCategory(song.category, state.lang))}${keyLabel ? ` - ${esc(tr('keyLabel'))}: ${esc(keyLabel)}` : ''}</p>
       </div>
       <div class="control-group">
         <button type="button" id="btn-fav-song" class="small-btn ${isFavorite(song.id) ? 'active' : ''}">
-          ${isFavorite(song.id) ? '★ Favorit' : '☆ Favorit'}
+          ${esc(isFavorite(song.id) ? tr('favoriteOn') : tr('favoriteAdd'))}
         </button>
         ${
           song.isCustom
-            ? `<button type="button" id="btn-delete-custom" class="small-btn">Lied löschen</button>`
+            ? `<button type="button" id="btn-delete-custom" class="small-btn">${esc(tr('deleteSong'))}</button>`
             : ''
         }
       </div>
     </div>
 
     <div class="instrument-tabs">
-      <button type="button" class="inst-btn ${state.instrument === 'guitar' ? 'active' : ''}" data-inst="guitar">🎸 Gitarre</button>
-      <button type="button" class="inst-btn ${state.instrument === 'piano' ? 'active' : ''}" data-inst="piano">🎹 Klavier</button>
-      <button type="button" class="inst-btn ${state.instrument === 'recorder' ? 'active' : ''}" data-inst="recorder">🪈 Blockflöte</button>
+      <button type="button" class="inst-btn ${state.instrument === 'guitar' ? 'active' : ''}" data-inst="guitar">${esc(tr('instGuitar'))}</button>
+      <button type="button" class="inst-btn ${state.instrument === 'piano' ? 'active' : ''}" data-inst="piano">${esc(tr('instPiano'))}</button>
+      <button type="button" class="inst-btn ${state.instrument === 'recorder' ? 'active' : ''}" data-inst="recorder">${esc(tr('instRecorder'))}</button>
     </div>
 
     <div class="controls-bar">
       <div class="control-group">
         <button type="button" id="btn-toggle-notes" class="small-btn ${state.showNotes ? 'active' : ''}">
-          ${state.showNotes ? 'Noten: An' : 'Noten: Aus'}
+          ${esc(state.showNotes ? tr('notesOn') : tr('notesOff'))}
         </button>
       </div>
       <div class="control-group">
-        <span class="muted">Tonart:</span>
+        <span class="muted">${esc(tr('keyLabel'))}:</span>
         <button type="button" id="btn-trans-down" class="small-btn">-1</button>
         <strong>${transposeLabel}</strong>
         <button type="button" id="btn-trans-up" class="small-btn">+1</button>
-        ${state.transpose !== 0 ? `<button type="button" id="btn-trans-reset" class="small-btn">Reset</button>` : ''}
+        ${state.transpose !== 0 ? `<button type="button" id="btn-trans-reset" class="small-btn">${esc(tr('reset'))}</button>` : ''}
       </div>
       ${
         state.instrument === 'recorder'
           ? `<div class="control-group">
-              <button type="button" id="btn-rec-baroque" class="small-btn ${state.recorderSystem === 'baroque' ? 'active' : ''}">Barock</button>
-              <button type="button" id="btn-rec-german" class="small-btn ${state.recorderSystem === 'german' ? 'active' : ''}">Deutsch</button>
+              <button type="button" id="btn-rec-baroque" class="small-btn ${state.recorderSystem === 'baroque' ? 'active' : ''}">${esc(tr('baroque'))}</button>
+              <button type="button" id="btn-rec-german" class="small-btn ${state.recorderSystem === 'german' ? 'active' : ''}">${esc(tr('german'))}</button>
             </div>`
           : ''
       }
       ${
         processed.kind === 'abc'
           ? `<div class="tempo-control">
-              <span class="muted">Tempo:</span>
-              <input id="tempo-slider" type="range" min="50" max="125" step="5" value="${state.tempoPct}" aria-label="Tempo in Prozent" />
+              <span class="muted">${esc(tr('tempoLabel'))}:</span>
+              <input id="tempo-slider" type="range" min="50" max="125" step="5" value="${state.tempoPct}" aria-label="${esc(tr('tempoLabel'))}" />
               <strong id="tempo-label">${state.tempoPct}% (${effectiveBpm} BPM)</strong>
             </div>
             <div class="control-group">
               <button type="button" id="btn-play-melody" class="small-btn ${state.isPlayingMelody ? 'active' : ''}">
-                ${state.isPlayingMelody ? '⏹ Stopp' : '▶ Melodie vorhören'}
+                ${esc(state.isPlayingMelody ? tr('stop') : tr('playMelody'))}
               </button>
-              <span id="countin-badge" class="countin-badge ${state.countInBeat ? '' : 'hidden'}">Einzähler: ${state.countInBeat}</span>
-              <button type="button" id="btn-toggle-countin" class="small-btn ${state.countIn ? 'active' : ''}">Einzähler</button>
-              <button type="button" id="btn-toggle-loop" class="small-btn ${state.loopMelody ? 'active' : ''}">Loop</button>
-              <button type="button" id="btn-toggle-chords" class="small-btn ${state.playChords ? 'active' : ''}">Begleitung</button>
+              <span id="countin-badge" class="countin-badge ${state.countInBeat ? '' : 'hidden'}">${esc(tr('countInBadge', { beat: state.countInBeat }))}</span>
+              <button type="button" id="btn-toggle-countin" class="small-btn ${state.countIn ? 'active' : ''}">${esc(tr('countIn'))}</button>
+              <button type="button" id="btn-toggle-loop" class="small-btn ${state.loopMelody ? 'active' : ''}">${esc(tr('loop'))}</button>
+              <button type="button" id="btn-toggle-chords" class="small-btn ${state.playChords ? 'active' : ''}">${esc(tr('accompaniment'))}</button>
             </div>`
           : ''
       }
     </div>
   `;
 
-  if (song.infoNote) {
-    html += `<div class="info-banner">${esc(song.infoNote)}</div>`;
+  const infoNoteText = state.lang === 'en' && song.infoNoteEn ? song.infoNoteEn : song.infoNote;
+  if (infoNoteText) {
+    html += `<div class="info-banner">${esc(infoNoteText)}</div>`;
   }
 
   if (state.showNotes && processed.kind === 'abc') {
@@ -435,22 +539,22 @@ function renderSongDetail() {
     const capoSuggestion = suggestCapo(uniqueChords, GUITAR_CHORDS);
     html += `<div class="capo-bar">
       <div class="control-group">
-        <strong>Kapodaster:</strong>
+        <strong>${esc(tr('capoLabel'))}:</strong>
         <button type="button" id="btn-capo-down" class="small-btn">-1</button>
-        <span>${state.guitarCapo === 0 ? 'Ohne Kapo' : `Bund ${state.guitarCapo}`}</span>
+        <span>${esc(state.guitarCapo === 0 ? tr('noCapo') : tr('fretLabel', { n: state.guitarCapo }))}</span>
         <button type="button" id="btn-capo-up" class="small-btn">+1</button>
-        ${state.guitarCapo > 0 ? `<button type="button" id="btn-capo-reset" class="small-btn">Reset</button>` : ''}
+        ${state.guitarCapo > 0 ? `<button type="button" id="btn-capo-reset" class="small-btn">${esc(tr('reset'))}</button>` : ''}
       </div>
       ${
         capoSuggestion.capo > 0 && state.guitarCapo !== capoSuggestion.capo
           ? `<button type="button" id="btn-apply-capo-tip" class="capo-tip-btn" data-capo="${capoSuggestion.capo}">
-              💡 Tipp: Kapo Bund ${capoSuggestion.capo} spart ${capoSuggestion.barreSaved} Barré-Griff(e)
+              ${esc(tr('capoTip', { capo: capoSuggestion.capo, saved: capoSuggestion.barreSaved }))}
             </button>`
           : ''
       }
     </div>`;
 
-    html += `<h3>Gitarren-Akkorde (antippen zum Hören)</h3>`;
+    html += `<h3>${esc(tr('guitarChordsHead'))}</h3>`;
     html += `<div class="diagrams-grid">${
       uniqueChords.length
         ? uniqueChords
@@ -458,7 +562,7 @@ function renderSongDetail() {
               const shape = state.guitarCapo > 0 ? transposeChord(c, -state.guitarCapo) : c;
               const capNote =
                 state.guitarCapo > 0
-                  ? `<div class="capo-sub">Klingend: ${esc(formatChordLabel(c, state.notation))}</div>`
+                  ? `<div class="capo-sub">${esc(tr('soundingLabel', { chord: formatChordLabel(c, state.notation) }))}</div>`
                   : '';
               return `<div class="diagram-card" data-guitar-chord="${esc(c)}" data-sound-chord="${esc(c)}">${renderGuitarChordSvg(
                 shape,
@@ -466,22 +570,22 @@ function renderSongDetail() {
               )}${capNote}</div>`;
             })
             .join('')
-        : '<p class="muted">Keine Akkorde hinterlegt.</p>'
+        : `<p class="muted">${esc(tr('noChords'))}</p>`
     }</div>`;
-    html += `<h3>Ablauf &amp; Text</h3><div class="lyrics-sheet">${
+    html += `<h3>${esc(tr('progressionHead'))}</h3><div class="lyrics-sheet">${
       processed.kind === 'abc' ? renderAbcChordLines(processed.data) : renderChordProLines(processed.data)
     }</div>`;
   } else if (state.instrument === 'piano') {
     if (processed.kind === 'abc') {
       const initChord = getActiveChordAt(processed.data.notes, 0) || uniqueChords[0] || '';
       const initPitch = processed.data.notes[0]?.pitch || null;
-      html += `<h3>Live-Klaviatur (Blau = Akkord, Gelb = Melodie-Ton)</h3>`;
+      html += `<h3>${esc(tr('livePianoHead'))}</h3>`;
       html += `<div id="live-piano-box" class="live-piano-box">
-        <div id="live-piano-status" class="live-piano-status">Tippe einen Ton an oder starte "Melodie vorhören"</div>
+        <div id="live-piano-status" class="live-piano-status">${esc(tr('livePianoHint'))}</div>
         <div id="live-piano-wrap">${renderPianoChordSvg(initChord, initPitch, state.notation)}</div>
       </div>`;
     }
-    html += `<h3>Klavier-Akkorde (antippen zum Hören)</h3>`;
+    html += `<h3>${esc(tr('pianoChordsHead'))}</h3>`;
     html += `<div class="piano-grid">${
       uniqueChords.length
         ? uniqueChords
@@ -494,10 +598,10 @@ function renderSongDetail() {
                 )}</div>`
             )
             .join('')
-        : '<p class="muted">Keine Akkorde hinterlegt.</p>'
+        : `<p class="muted">${esc(tr('noChords'))}</p>`
     }</div>`;
     if (processed.kind === 'abc') {
-      html += `<h3>Melodie-Töne (antippen zum Hören)</h3><div class="melody-chips">${processed.data.notes
+      html += `<h3>${esc(tr('melodyNotesHead'))}</h3><div class="melody-chips">${processed.data.notes
         .map(
           (n, idx) =>
             `<button type="button" class="melody-chip" data-melody-idx="${idx}" data-note-pitch="${esc(n.pitch)}">${esc(
@@ -506,30 +610,36 @@ function renderSongDetail() {
         )
         .join('')}</div>`;
     } else {
-      html += `<h3>Akkord-Ablauf</h3><div class="lyrics-sheet">${renderChordProLines(processed.data)}</div>`;
+      html += `<h3>${esc(tr('chordFlowHead'))}</h3><div class="lyrics-sheet">${renderChordProLines(processed.data)}</div>`;
     }
   } else if (state.instrument === 'recorder') {
+    const sysName = state.recorderSystem === 'baroque' ? tr('baroque') : tr('german');
     if (processed.kind === 'abc') {
       const targetNote = processed.data.notes[Math.min(state.practiceIdx, processed.data.notes.length - 1)];
       const targetLabel = targetNote ? formatPitchShort(targetNote.pitch, state.notation) : '--';
       const statusText = state.practiceDone
-        ? 'Stark! Alle Töne sauber getroffen!'
+        ? tr('practiceDone')
         : state.practiceActive
-          ? `Ziel: ${targetLabel} - Gehört: ${state.practiceHeard} (${state.practiceIdx + 1}/${processed.data.notes.length})`
-          : 'Mikrofon prüft beim Üben jeden gegriffenen Ton der Reihe nach';
+          ? tr('practiceStatus', {
+              target: targetLabel,
+              heard: state.practiceHeard,
+              cur: state.practiceIdx + 1,
+              total: processed.data.notes.length
+            })
+          : tr('practiceHint');
 
       html += `<div id="practice-box" class="practice-box ${state.practiceDone ? 'hit' : ''}">
         <div id="practice-status" class="practice-status">${esc(statusText)}</div>
         <div class="control-group">
           <button type="button" id="btn-practice-toggle" class="small-btn ${state.practiceActive ? 'active' : ''}">
-            ${state.practiceActive ? '⏹ Ton-Kontrolle stoppen' : '🎤 Ton-Kontrolle starten'}
+            ${esc(state.practiceActive ? tr('practiceStop') : tr('practiceStart'))}
           </button>
-          <button type="button" id="btn-practice-reset" class="small-btn">↺ Neu starten</button>
+          <button type="button" id="btn-practice-reset" class="small-btn">${esc(tr('practiceReset'))}</button>
         </div>
       </div>`;
       html += `<div id="practice-error" class="alert-box hidden"></div>`;
 
-      html += `<h3>Blockflöten-Griffe (${state.recorderSystem === 'baroque' ? 'Barock' : 'Deutsch'}) - Ton antippen zum Hören</h3>`;
+      html += `<h3>${esc(tr('recorderHead', { sys: sysName }))}</h3>`;
       html += `<div class="recorder-strip">${processed.data.notes
         .map((n, idx) => {
           const activeIdx = state.practiceActive ? state.practiceIdx : state.playingNoteIdx;
@@ -543,8 +653,8 @@ function renderSongDetail() {
         })
         .join('')}</div>`;
     } else {
-      html += `<h3>Passende Blockflöten-Tonleiter (${state.recorderSystem === 'baroque' ? 'Barock' : 'Deutsch'})</h3>`;
-      html += `<p class="muted">Für diesen Song ist nur die freie Akkordfolge hinterlegt. Diese Töne passen zum Mitspielen:</p>`;
+      html += `<h3>${esc(tr('recorderScaleHead', { sys: sysName }))}</h3>`;
+      html += `<p class="muted">${esc(tr('recorderScaleHint'))}</p>`;
       html += `<div class="recorder-strip">${(processed.scaleNotes || [])
         .map(
           (p) => `<div class="recorder-card" data-note-pitch="${esc(p)}">${renderRecorderSvg(
@@ -555,7 +665,7 @@ function renderSongDetail() {
           )}</div>`
         )
         .join('')}</div>`;
-      html += `<h3>Akkord-Ablauf zur Orientierung</h3><div class="lyrics-sheet">${renderChordProLines(processed.data)}</div>`;
+      html += `<h3>${esc(tr('recorderOrientHead'))}</h3><div class="lyrics-sheet">${renderChordProLines(processed.data)}</div>`;
     }
   }
 
@@ -671,7 +781,7 @@ function renderSongDetail() {
       state.playingNoteIdx = -1;
       state.countInBeat = 0;
       playBtn.classList.remove('active');
-      playBtn.textContent = '▶ Melodie vorhören';
+      playBtn.textContent = tr('playMelody');
       document.getElementById('countin-badge')?.classList.add('hidden');
       highlightPlayingStep(-1, processed.data.notes);
       return;
@@ -680,7 +790,7 @@ function renderSongDetail() {
     const bpmNow = Math.round(((song.bpm || 108) * state.tempoPct) / 100);
     state.isPlayingMelody = true;
     playBtn.classList.add('active');
-    playBtn.textContent = '⏹ Stopp';
+    playBtn.textContent = tr('stop');
 
     playMelodyPreview(processed.data.notes, {
       bpm: bpmNow,
@@ -692,7 +802,7 @@ function renderSongDetail() {
         const badge = document.getElementById('countin-badge');
         if (!badge) return;
         if (beat > 0) {
-          badge.textContent = `Einzähler: ${beat}`;
+          badge.textContent = tr('countInBadge', { beat });
           badge.classList.remove('hidden');
         } else {
           badge.classList.add('hidden');
@@ -709,7 +819,7 @@ function renderSongDetail() {
         const btn = document.getElementById('btn-play-melody');
         if (btn) {
           btn.classList.remove('active');
-          btn.textContent = '▶ Melodie vorhören';
+          btn.textContent = tr('playMelody');
         }
         document.getElementById('countin-badge')?.classList.add('hidden');
         highlightPlayingStep(-1, processed.data.notes);
@@ -787,9 +897,14 @@ function renderSongDetail() {
         const nextTarget = notes[state.practiceIdx];
         if (statusEl && nextTarget) {
           const nextLabel = formatPitchShort(nextTarget.pitch, state.notation);
-          statusEl.textContent = `Ziel: ${nextLabel} - Gehört: ${heardLabel} (${state.practiceIdx + 1}/${notes.length})`;
+          statusEl.textContent = tr('practiceStatus', {
+            target: nextLabel,
+            heard: heardLabel,
+            cur: state.practiceIdx + 1,
+            total: notes.length
+          });
         } else if (statusEl && !nextTarget) {
-          statusEl.textContent = `Ziel: ${targetLabel} - Gehört: ${heardLabel}`;
+          statusEl.textContent = `${targetLabel} - ${heardLabel}`;
         }
       },
       (msg) => {
@@ -801,9 +916,10 @@ function renderSongDetail() {
         const btn = document.getElementById('btn-practice-toggle');
         if (btn) {
           btn.classList.remove('active');
-          btn.textContent = '🎤 Ton-Kontrolle starten';
+          btn.textContent = tr('practiceStart');
         }
-      }
+      },
+      state.lang
     );
 
     if (errBox && errBox.classList.contains('hidden')) {
@@ -842,18 +958,18 @@ function getTunerPresets() {
   return {
     chromatic: [
       { label: 'C4', freq: 261.63 },
-      { label: 'A4 (Kammerton)', freq: 440.0 }
+      { label: tr('concertPitch'), freq: 440.0 }
     ],
     guitar: [
-      { label: 'E2 (6. Saite)', freq: 82.41 },
-      { label: 'A2 (5. Saite)', freq: 110.0 },
-      { label: 'D3 (4. Saite)', freq: 146.83 },
-      { label: 'G3 (3. Saite)', freq: 196.0 },
-      { label: `${bName}3 (2. Saite)`, freq: 246.94 },
-      { label: 'E4 (1. Saite)', freq: 329.63 }
+      { label: `E2 (${tr('stringLabel', { n: 6 })})`, freq: 82.41 },
+      { label: `A2 (${tr('stringLabel', { n: 5 })})`, freq: 110.0 },
+      { label: `D3 (${tr('stringLabel', { n: 4 })})`, freq: 146.83 },
+      { label: `G3 (${tr('stringLabel', { n: 3 })})`, freq: 196.0 },
+      { label: `${bName}3 (${tr('stringLabel', { n: 2 })})`, freq: 246.94 },
+      { label: `E4 (${tr('stringLabel', { n: 1 })})`, freq: 329.63 }
     ],
     recorder: [
-      { label: 'C5 (klingend C)', freq: 523.25 },
+      { label: tr('soundingC'), freq: 523.25 },
       { label: 'D5', freq: 587.33 },
       { label: 'E5', freq: 659.25 },
       { label: 'F5', freq: 698.46 },
@@ -868,7 +984,7 @@ function renderTunerRefs() {
   const presets = getTunerPresets();
   const items = presets[state.tunerPreset] || presets.chromatic;
   container.innerHTML = `
-    <strong>Referenztöne zum Anhören:</strong>
+    <strong>${esc(tr('refTonesHead'))}</strong>
     <div class="ref-tones-grid">
       ${items
         .map(
@@ -896,7 +1012,7 @@ function updateTunerDisplay(reading) {
     noteEl.classList.remove('in-tune');
     freqEl.textContent = '0.0 Hz';
     needleEl.style.left = '50%';
-    centsEl.textContent = 'Warte auf Ton...';
+    centsEl.textContent = tr('waitingTone');
     return;
   }
 
@@ -908,7 +1024,7 @@ function updateTunerDisplay(reading) {
   const clamped = Math.max(-50, Math.min(50, reading.cents));
   const pct = 50 + clamped;
   needleEl.style.left = `${pct}%`;
-  centsEl.textContent = `${reading.cents > 0 ? '+' : ''}${reading.cents} Cent${inTune ? ' ✓' : ''}`;
+  centsEl.textContent = `${reading.cents > 0 ? '+' : ''}${reading.cents} ${tr('centUnit')}${inTune ? ' ✓' : ''}`;
 }
 
 async function toggleTunerMic() {
@@ -920,26 +1036,27 @@ async function toggleTunerMic() {
     state.tunerStopFn?.();
     state.tunerStopFn = null;
     state.tunerActive = false;
-    btn.textContent = 'Mikrofon starten';
+    btn.textContent = tr('micStart');
     updateTunerDisplay(null);
     return;
   }
 
   stopPracticeMic();
-  btn.textContent = 'Starte...';
+  btn.textContent = tr('micStarting');
   const stopFn = await startMicTuner(
     (reading) => updateTunerDisplay(reading),
     (msg) => {
       errEl.textContent = msg;
       errEl.classList.remove('hidden');
       state.tunerActive = false;
-      btn.textContent = 'Mikrofon starten';
-    }
+      btn.textContent = tr('micStart');
+    },
+    state.lang
   );
   if (errEl.classList.contains('hidden')) {
     state.tunerStopFn = stopFn;
     state.tunerActive = true;
-    btn.textContent = 'Mikrofon stoppen';
+    btn.textContent = tr('micStop');
   }
 }
 
@@ -947,12 +1064,12 @@ async function setWakeLock(enabled) {
   const btn = document.getElementById('btn-wakelock');
   if (!('wakeLock' in navigator)) {
     if (enabled) {
-      alert('Display-Wachhalten wird von diesem Browser leider nicht unterstützt.');
+      alert(tr('wakeUnsupported'));
     }
     state.wakeLockEnabled = false;
     if (btn) {
       btn.classList.remove('active');
-      btn.textContent = '☀️ Wach halten';
+      btn.textContent = tr('wakeHold');
     }
     return;
   }
@@ -967,7 +1084,7 @@ async function setWakeLock(enabled) {
     state.wakeLockEnabled = false;
     if (btn) {
       btn.classList.remove('active');
-      btn.textContent = '☀️ Wach halten';
+      btn.textContent = tr('wakeHold');
     }
     return;
   }
@@ -977,19 +1094,19 @@ async function setWakeLock(enabled) {
     state.wakeLockEnabled = true;
     if (btn) {
       btn.classList.add('active');
-      btn.textContent = '☀️ Display aktiv';
+      btn.textContent = tr('wakeActive');
     }
     state.wakeLockSentinel.addEventListener('release', () => {
       if (!state.wakeLockEnabled && btn) {
         btn.classList.remove('active');
-        btn.textContent = '☀️ Wach halten';
+        btn.textContent = tr('wakeHold');
       }
     });
   } catch {
     state.wakeLockEnabled = false;
     if (btn) {
       btn.classList.remove('active');
-      btn.textContent = '☀️ Wach halten';
+      btn.textContent = tr('wakeHold');
     }
   }
 }
@@ -1022,9 +1139,18 @@ function renderApp() {
 
 function initEvents() {
   updateNotationButton();
+  applyStaticTranslations();
 
   document.getElementById('nav-songs').addEventListener('click', () => switchView('songs'));
   document.getElementById('nav-tuner').addEventListener('click', () => switchView('tuner'));
+
+  document.getElementById('btn-lang').addEventListener('click', () => {
+    state.lang = state.lang === 'de' ? 'en' : 'de';
+    savePrefs();
+    applyStaticTranslations();
+    renderApp();
+    if (state.view === 'tuner') renderTunerRefs();
+  });
 
   document.getElementById('btn-notation').addEventListener('click', () => {
     state.notation = state.notation === 'intl' ? 'de' : 'intl';
@@ -1048,7 +1174,7 @@ function initEvents() {
     state.standMode = !state.standMode;
     document.body.classList.toggle('stand-mode', state.standMode);
     e.currentTarget.classList.toggle('active', state.standMode);
-    e.currentTarget.textContent = state.standMode ? '✕ Liste zeigen' : '📖 Notenständer';
+    e.currentTarget.textContent = state.standMode ? tr('standClose') : tr('standOpen');
   });
 
   const modal = document.getElementById('custom-modal');
@@ -1059,22 +1185,12 @@ function initEvents() {
   });
   document.getElementById('modal-close').addEventListener('click', () => modal.classList.add('hidden'));
 
-  document.getElementById('custom-format').addEventListener('change', (e) => {
-    const body = document.getElementById('custom-body');
-    const hint = document.getElementById('custom-hint');
-    if (e.target.value === 'abc') {
-      body.placeholder = 'K:C\n"C" C D E F | "G" G2 G2 |\nw:Mein Text hier...';
-      hint.innerHTML = 'ABC-Format: Akkorde in <code>"C"</code>, Töne <code>C D E F G A B c d e f g</code>, Textzeile mit <code>w:</code>.';
-    } else {
-      body.placeholder = '[C]Mein Text hier [G]weiter...';
-      hint.innerHTML = 'ChordPro: Akkorde in eckige Klammern <code>[Am]</code> oder reine Takte mit <code>|</code>.';
-    }
-  });
+  document.getElementById('custom-format').addEventListener('change', updateCustomFormatHint);
 
   document.getElementById('custom-song-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const title = document.getElementById('custom-title').value.trim();
-    const artist = document.getElementById('custom-artist').value.trim() || 'Eigene Sammlung';
+    const artist = document.getElementById('custom-artist').value.trim() || tr('customDefaultArtist');
     const format = document.getElementById('custom-format').value;
     const body = document.getElementById('custom-body').value.trim();
     if (!title || !body) return;
@@ -1107,7 +1223,7 @@ function initEvents() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'tono-eigene-lieder.json';
+    a.download = state.lang === 'en' ? 'tono-custom-songs.json' : 'tono-eigene-lieder.json';
     a.click();
     URL.revokeObjectURL(url);
   });
@@ -1127,14 +1243,11 @@ function initEvents() {
       state.customSongs = merged;
       saveCustomSongs(state.customSongs);
       if (status) {
-        status.textContent =
-          addedCount > 0
-            ? `${addedCount} Lied(er) erfolgreich importiert.`
-            : 'Keine neuen gültigen Lieder gefunden.';
+        status.textContent = addedCount > 0 ? tr('importedCount', { count: addedCount }) : tr('importNone');
       }
       renderApp();
     } catch {
-      if (status) status.textContent = 'Datei konnte nicht gelesen werden (ungültiges JSON).';
+      if (status) status.textContent = tr('importInvalid');
     } finally {
       importInput.value = '';
     }
