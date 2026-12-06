@@ -1,0 +1,16 @@
+{
+  "name": "Tono - Gitarre, Klavier & Blockflöte",
+  "short_name": "Tono",
+  "description": "Griffe, Akkorde, Noten und Stimmgerät für Gitarre, Klavier und Blockflöte.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f4f6fb",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

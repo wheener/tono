@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e3a8a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Tono" />
+  <title>Tono - Gitarre, Klavier & Blockflöte</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true">🎵</span>
+      <div>
+        <h1>Tono</h1>
+        <p class="subtitle">Gitarre, Klavier &amp; Blockflöte</p>
+      </div>
+    </div>
+    <nav class="main-nav" aria-label="Hauptnavigation">
+      <button id="nav-songs" class="nav-btn active" type="button">Lieder</button>
+      <button id="nav-tuner" class="nav-btn" type="button">Stimmgerät</button>
+      <button id="nav-add" class="nav-btn nav-add" type="button">+ Eigenes Lied</button>
+      <button id="btn-notation" class="nav-btn" type="button" title="Tonnamen umschalten (International vs. Deutsch H/B)">INT (B/Bb)</button>
+      <button id="btn-wakelock" class="nav-btn" type="button" title="Display beim Üben wach halten">☀️ Wach halten</button>
+      <button id="btn-stand-mode" class="nav-btn" type="button" title="Seitenleiste für den Notenständer ausblenden">📖 Notenständer</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- SONGS VIEW -->
+    <section id="view-songs" class="view">
+      <div class="search-bar-wrap">
+        <input
+          id="song-search"
+          type="search"
+          placeholder="Lied suchen (z. B. Entchen, Tannenbaum, Shake It Off)..."
+          aria-label="Lied suchen"
+        />
+        <div class="filter-pills" id="category-pills">
+          <button type="button" class="pill active" data-cat="Alle">Alle</button>
+          <button type="button" class="pill" data-cat="Favoriten">★ Favoriten</button>
+          <button type="button" class="pill" data-cat="Kinderlieder">Kinderlieder</button>
+          <button type="button" class="pill" data-cat="Klassiker">Klassiker</button>
+          <button type="button" class="pill" data-cat="Weihnachten">Weihnachten</button>
+          <button type="button" class="pill" data-cat="Pop">Pop</button>
+          <button type="button" class="pill" data-cat="Eigene">Eigene</button>
+        </div>
+      </div>
+
+      <div class="workspace-grid">
+        <aside class="song-list-panel">
+          <ul id="song-list" class="song-list"></ul>
+        </aside>
+
+        <section id="song-detail" class="song-detail-panel">
+          <!-- Populated dynamically -->
+        </section>
+      </div>
+    </section>
+
+    <!-- TUNER VIEW -->
+    <section id="view-tuner" class="view hidden">
+      <div class="tuner-card">
+        <div class="tuner-header">
+          <div>
+            <h2>Stimmgerät</h2>
+            <p class="muted">Mikrofon einschalten oder Referenzton antippen</p>
+          </div>
+          <button id="tuner-toggle-btn" type="button" class="primary-btn">Mikrofon starten</button>
+        </div>
+
+        <div id="tuner-error" class="alert-box hidden"></div>
+
+        <div class="tuner-presets" id="tuner-presets">
+          <button type="button" class="pill active" data-preset="chromatic">Chromatisch</button>
+          <button type="button" class="pill" data-preset="guitar">Gitarre (E-A-D-G-B-E)</button>
+          <button type="button" class="pill" data-preset="recorder">Blockflöte (C-Dur)</button>
+        </div>
+
+        <div class="tuner-gauge">
+          <div class="tuner-note-readout">
+            <span id="tuner-note" class="tuner-note">--</span>
+            <span id="tuner-freq" class="tuner-freq">0.0 Hz</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-center"></div>
+            <div id="tuner-needle" class="meter-needle" style="left: 50%"></div>
+          </div>
+          <div class="meter-labels">
+            <span>zu tief (-50)</span>
+            <span id="tuner-cents" class="tuner-cents">0 Cent</span>
+            <span>zu hoch (+50)</span>
+          </div>
+        </div>
+
+        <div id="reference-tones" class="ref-tones-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CUSTOM SONG MODAL -->
+  <div id="custom-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-title">Eigenes Lied hinzufügen</h2>
+        <button id="modal-close" type="button" class="icon-btn" aria-label="Schließen">✕</button>
+      </div>
+      <form id="custom-song-form" class="custom-form">
+        <label>
+          Titel
+          <input id="custom-title" type="text" required placeholder="z. B. Mein Lieblingslied" />
+        </label>
+        <div class="form-row">
+          <label>
+            Künstler / Herkunft
+            <input id="custom-artist" type="text" placeholder="z. B. Eigene Sammlung" />
+          </label>
+          <label>
+            Format
+            <select id="custom-format">
+              <option value="chordpro">Akkorde + Text (ChordPro)</option>
+              <option value="abc">Noten + Flötengriffe (ABC)</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          Inhalt
+          <textarea
+            id="custom-body"
+            rows="7"
+            required
+            placeholder="[C]Mein Text hier [G]weiter..."
+          ></textarea>
+        </label>
+        <p class="form-hint" id="custom-hint">
+          Tipp für ChordPro: Akkorde in eckige Klammern setzen, z. B. <code>[Am]Erste Zeile [C]weiter</code> oder Akkordtakte mit <code>|</code> trennen.
+        </p>
+        <input id="import-songs-input" type="file" accept=".json" class="hidden" />
+        <div id="import-status" class="form-hint"></div>
+        <div class="modal-actions">
+          <div class="control-group">
+            <button type="button" id="btn-import-songs" class="secondary-btn">Importieren (JSON)</button>
+            <button type="button" id="btn-export-songs" class="secondary-btn">Exportieren (JSON)</button>
+          </div>
+          <button type="submit" class="primary-btn">Lied speichern</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
