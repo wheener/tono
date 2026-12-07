@@ -431,13 +431,11 @@ function highlightPlayingStep(idx, notes) {
   const recCard = detailEl.querySelector(`[data-recorder-idx="${idx}"]`);
   if (recCard) {
     recCard.classList.add('playing');
-    recCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   }
 
   const drumCard = detailEl.querySelector(`[data-drum-idx="${idx}"]`);
   if (drumCard) {
     drumCard.classList.add('playing');
-    drumCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
   }
 
   if (liveDrumWrap) {
