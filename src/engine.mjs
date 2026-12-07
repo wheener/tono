@@ -673,3 +673,87 @@ export function mergeImportedSongs(existingSongs, importedPayload) {
     addedCount: added.length
   };
 }
+
+/**
+ * Formats a Jianpu numbered note object for display.
+ */
+export function formatJianpu(digit, dot = 0) {
+  const d = String(digit ?? '');
+  return {
+    digit: d,
+    dot: Number(dot) || 0,
+    text: dot > 0 ? `${d}'` : dot < 0 ? `${d}.` : d
+  };
+}
+
+/**
+ * Maps a written pitch to a tongue on a diatonic Sonodrum preset.
+ * Prefers exact MIDI match; falls back to nearest octave of same pitch class; returns null if off-scale.
+ */
+export function mapPitchToSonodrum(pitch, preset) {
+  if (!pitch || !preset || !Array.isArray(preset.tongues)) return null;
+  const targetMidi = pitchToMidi(pitch);
+  if (targetMidi === null) return null;
+
+  const exact = preset.tongues.find((t) => t.midi === targetMidi);
+  if (exact) {
+    return { tongue: exact, exact: true, octaveAdjusted: false };
+  }
+
+  const targetPc = ((targetMidi % 12) + 12) % 12;
+  const sameClass = preset.tongues.filter((t) => ((t.midi % 12) + 12) % 12 === targetPc);
+  if (sameClass.length === 0) return null;
+
+  sameClass.sort((a, b) => Math.abs(a.midi - targetMidi) - Math.abs(b.midi - targetMidi));
+  return { tongue: sameClass[0], exact: false, octaveAdjusted: true };
+}
+
+/**
+ * Finds the smallest transposition shift (-6..+6) so the melody fits the Sonodrum scale cleanly.
+ */
+export function suggestSonodrumTranspose(notes, preset) {
+  const list = Array.isArray(notes) ? notes.filter((n) => n && n.pitch) : [];
+  if (list.length === 0 || !preset) {
+    return { shift: 0, currentMisses: 0, bestMisses: 0, playableCount: 0, totalNotes: 0 };
+  }
+
+  const evalShift = (shift) => {
+    let misses = 0;
+    let exacts = 0;
+    for (const n of list) {
+      const shiftedPitch = transposeNote(n.pitch, shift);
+      const mapped = mapPitchToSonodrum(shiftedPitch, preset);
+      if (!mapped) misses++;
+      else if (mapped.exact) exacts++;
+    }
+    return { shift, misses, exacts };
+  };
+
+  const baseline = evalShift(0);
+  if (baseline.misses === 0) {
+    return {
+      shift: 0,
+      currentMisses: 0,
+      bestMisses: 0,
+      playableCount: list.length,
+      totalNotes: list.length
+    };
+  }
+
+  const candidates = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6];
+  let best = baseline;
+  for (const s of candidates.slice(1)) {
+    const res = evalShift(s);
+    if (res.misses < best.misses || (res.misses === best.misses && res.exacts > best.exacts && best.misses > 0)) {
+      best = res;
+    }
+  }
+
+  return {
+    shift: best.shift,
+    currentMisses: baseline.misses,
+    bestMisses: best.misses,
+    playableCount: list.length - best.misses,
+    totalNotes: list.length
+  };
+}

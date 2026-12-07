@@ -638,3 +638,67 @@ w:We wish you a mer-ry Christ-mas, we wish you a mer-ry Christ-mas, we
 w:wish you a mer-ry Christ-mas and a hap-py New Year!`
   }
 ];
+
+function buildSonodrumPreset(id, key, pitches, digits, dots) {
+  const CHROM = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'G#', 'A', 'Bb', 'B'];
+  const tongues = pitches.map((pitch, idx) => {
+    const m = pitch.match(/^([A-G][#b]?)(-?\d+)$/);
+    const midi = m ? (Number(m[2]) + 1) * 12 + CHROM.indexOf(m[1]) : 60;
+    return {
+      num: idx + 1,
+      digit: String(digits[idx]),
+      dot: dots[idx],
+      pitch,
+      midi
+    };
+  });
+  return { id, key, size: pitches.length, tongues };
+}
+
+/**
+ * Standard diatonic Sonodrum (Steel Tongue Drum) presets in C Major and D Major (8, 11, 15 tongues).
+ */
+export const SONODRUM_PRESETS = {
+  'C-8': buildSonodrumPreset(
+    'C-8',
+    'C',
+    ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'],
+    [1, 2, 3, 4, 5, 6, 7, 1],
+    [0, 0, 0, 0, 0, 0, 0, 1]
+  ),
+  'C-11': buildSonodrumPreset(
+    'C-11',
+    'C',
+    ['G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'],
+    [5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1],
+    [-1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 1]
+  ),
+  'C-15': buildSonodrumPreset(
+    'C-15',
+    'C',
+    ['G3', 'A3', 'B3', 'C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F5', 'G5'],
+    [5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5],
+    [-1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1]
+  ),
+  'D-8': buildSonodrumPreset(
+    'D-8',
+    'D',
+    ['D4', 'E4', 'F#4', 'G4', 'A4', 'B4', 'C#5', 'D5'],
+    [1, 2, 3, 4, 5, 6, 7, 1],
+    [0, 0, 0, 0, 0, 0, 0, 1]
+  ),
+  'D-11': buildSonodrumPreset(
+    'D-11',
+    'D',
+    ['A3', 'B3', 'C#4', 'D4', 'E4', 'F#4', 'G4', 'A4', 'B4', 'C#5', 'D5'],
+    [5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1],
+    [-1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 1]
+  ),
+  'D-15': buildSonodrumPreset(
+    'D-15',
+    'D',
+    ['A3', 'B3', 'C#4', 'D4', 'E4', 'F#4', 'G4', 'A4', 'B4', 'C#5', 'D5', 'E5', 'F#5', 'G5', 'A5'],
+    [5, 6, 7, 1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5],
+    [-1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1]
+  )
+};

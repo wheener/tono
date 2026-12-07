@@ -373,3 +373,72 @@ export function renderStaffSvg(parsedSong, notation = 'intl') {
   svg += `</svg>`;
   return svg;
 }
+
+/**
+ * Renders an interactive circular Sonodrum (Steel Tongue Drum) SVG for 8, 11, or 15 tongues.
+ */
+export function renderSonodrumSvg(preset, activePitch = null, notation = 'intl') {
+  if (!preset || !Array.isArray(preset.tongues) || preset.tongues.length === 0) {
+    return '';
+  }
+
+  const cx0 = 160;
+  const cy0 = 160;
+  const n = preset.tongues.length;
+  const ringR = n >= 15 ? 112 : n >= 11 ? 108 : 102;
+  const padR = n >= 15 ? 21 : n >= 11 ? 25 : 29;
+  const activeMidi = activePitch ? pitchToMidi(activePitch) : null;
+
+  // Compute radial slots around the circle starting at 6 o'clock (bottom), alternating left/right
+  const slotAngles = [];
+  const stepRad = (2 * Math.PI) / n;
+  slotAngles.push(Math.PI / 2); // bottom center for lowest tongue
+  let step = 1;
+  while (slotAngles.length < n) {
+    slotAngles.push(Math.PI / 2 + step * stepRad);
+    if (slotAngles.length < n) {
+      slotAngles.push(Math.PI / 2 - step * stepRad);
+    }
+    step++;
+  }
+
+  const keyDisplay = formatNoteName(preset.key, notation);
+  let svg = `<svg viewBox="0 0 320 320" class="sonodrum-svg" role="img" aria-label="Sonodrum ${esc(keyDisplay)} ${preset.size}">`;
+
+  // Drum shell
+  svg += `<circle cx="${cx0}" cy="${cy0}" r="150" fill="#134e4a" stroke="#0f766e" stroke-width="6"/>`;
+  svg += `<circle cx="${cx0}" cy="${cy0}" r="142" fill="#0f766e" stroke="#2dd4bf" stroke-width="1.5" stroke-opacity="0.45"/>`;
+
+  // Center emblem
+  svg += `<circle cx="${cx0}" cy="${cy0}" r="42" fill="#115e59" stroke="#5eead4" stroke-width="1.5"/>`;
+  svg += `<text x="${cx0}" y="${cy0 - 3}" text-anchor="middle" font-size="15" font-weight="800" fill="#f0fdfa">${esc(keyDisplay)} - ${preset.size}</text>`;
+  svg += `<text x="${cx0}" y="${cy0 + 14}" text-anchor="middle" font-size="10" font-weight="600" fill="#99f6e4">Sonodrum</text>`;
+
+  preset.tongues.forEach((tongue, idx) => {
+    const angle = slotAngles[idx];
+    const x = Number((cx0 + ringR * Math.cos(angle)).toFixed(1));
+    const y = Number((cy0 + ringR * Math.sin(angle)).toFixed(1));
+    const isActive = activeMidi !== null && tongue.midi === activeMidi;
+
+    const fill = isActive ? '#f59e0b' : '#f0fdfa';
+    const stroke = isActive ? '#b45309' : '#14b8a6';
+    const textFill = isActive ? '#ffffff' : '#0f172a';
+    const subFill = isActive ? '#fef3c7' : '#0f766e';
+    const noteMatch = tongue.pitch.match(/^([A-G][#b]?)/);
+    const noteLabel = noteMatch ? formatNoteName(noteMatch[1], notation) : tongue.pitch;
+
+    svg += `<g class="drum-tongue ${isActive ? 'active' : ''}" data-drum-pitch="${esc(tongue.pitch)}" data-note-pitch="${esc(tongue.pitch)}">`;
+    svg += `<circle cx="${x}" cy="${y}" r="${padR}" fill="${fill}" stroke="${stroke}" stroke-width="${isActive ? '3' : '2'}"/>`;
+    if (tongue.dot > 0) {
+      svg += `<circle cx="${x}" cy="${y - 12}" r="2.1" fill="${textFill}"/>`;
+    } else if (tongue.dot < 0) {
+      svg += `<circle cx="${x}" cy="${y + 5}" r="2.1" fill="${textFill}"/>`;
+    }
+    svg += `<text x="${x}" y="${y + 2}" text-anchor="middle" font-size="14" font-weight="800" fill="${textFill}">${esc(tongue.digit)}</text>`;
+    svg += `<text x="${x}" y="${y + 15}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${subFill}">${esc(noteLabel)}</text>`;
+    svg += `</g>`;
+  });
+
+  svg += `</svg>`;
+  return svg;
+}

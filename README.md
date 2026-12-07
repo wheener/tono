@@ -1,12 +1,13 @@
 # Tono
 
-Offline-capable Progressive Web App (PWA) for guitar, piano, and soprano recorder with sheet music, interactive playback, and a built-in chromatic tuner
+Offline-capable Progressive Web App (PWA) for guitar, piano, soprano recorder, and Sonodrum (steel tongue drum) with sheet music, interactive playback, and a built-in chromatic tuner
 
 **Live App:** [https://wheener.github.io/tono/](https://wheener.github.io/tono/)
 
 ## Features
 
-- **Switchable Instruments:** Toggle seamlessly between guitar chords, piano keys, and soprano recorder fingerings (Baroque & German)
+- **Switchable Instruments:** Toggle seamlessly between guitar chords, piano keys, soprano recorder fingerings (Baroque & German), and Sonodrum (C & D major, 8 / 11 / 15 tongues)
+- **Sonodrum Numbered Notes (Jianpu):** Interactive circular tongue drum layout with warm steel-drum synthesis and 1-click auto-transpose to fit diatonic scales
 - **31 Built-In Songs:** German and English children's songs, classics, and Christmas carols with full melody, chords, and lyrics
 - **Interactive Playback:** Adjustable tempo (50 - 125 %), 4-beat count-in, loop mode, chord accompaniment, and live note highlighting
 - **Guitar Capo Assistant:** Automatically suggests capo frets to avoid difficult barre chords

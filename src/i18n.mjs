@@ -4,8 +4,8 @@
 
 export const STRINGS = {
   de: {
-    appTitle: 'Tono - Gitarre, Klavier & Blockflöte',
-    appSubtitle: 'Gitarre, Klavier & Blockflöte',
+    appTitle: 'Tono - Gitarre, Klavier, Flöte & Sonodrum',
+    appSubtitle: 'Gitarre, Klavier, Blockflöte & Sonodrum',
     navSongs: 'Lieder',
     navTuner: 'Stimmgerät',
     navAdd: '+ Eigenes Lied',
@@ -39,6 +39,7 @@ export const STRINGS = {
     instGuitar: '🎸 Gitarre',
     instPiano: '🎹 Klavier',
     instRecorder: '🪈 Blockflöte',
+    instSonodrum: '🥁 Sonodrum',
     notesOn: 'Noten: An',
     notesOff: 'Noten: Aus',
     reset: 'Reset',
@@ -79,6 +80,19 @@ export const STRINGS = {
     recorderScaleHead: 'Passende Blockflöten-Tonleiter ({sys})',
     recorderScaleHint: 'Für diesen Song ist nur die freie Akkordfolge hinterlegt. Diese Töne passen zum Mitspielen:',
     recorderOrientHead: 'Akkord-Ablauf zur Orientierung',
+
+    sonodrumTuning: 'Stimmung',
+    sonodrumSize: 'Zungen',
+    sonodrumKeyC: 'C-Dur',
+    sonodrumKeyD: 'D-Dur',
+    sonodrumLiveHead: 'Interaktive Sonodrum - Zunge antippen zum Hören',
+    sonodrumSheetHead: 'Zahlen-Noten (Jianpu)',
+    sonodrumAutoTranspose: '💡 Passend für {key} transponieren ({shift})',
+    sonodrumOffScaleWarn: '{count} Ton/Töne liegen außerhalb dieser diatonischen Stimmung',
+    sonodrumOffScaleTag: 'Nicht auf Trommel',
+    sonodrumOctaveHint: 'Oktave angepasst',
+    sonodrumPracticeHint: 'Mikrofon prüft jede angeschlagene Zunge der Reihe nach',
+    presetSonodrum: 'Sonodrum (C-Dur)',
 
     tunerTitle: 'Stimmgerät',
     tunerSubtitle: 'Mikrofon einschalten oder Referenzton antippen',
@@ -122,8 +136,8 @@ export const STRINGS = {
   },
 
   en: {
-    appTitle: 'Tono - Guitar, Piano & Recorder',
-    appSubtitle: 'Guitar, Piano & Recorder',
+    appTitle: 'Tono - Guitar, Piano, Recorder & Sonodrum',
+    appSubtitle: 'Guitar, Piano, Recorder & Sonodrum',
     navSongs: 'Songs',
     navTuner: 'Tuner',
     navAdd: '+ Custom Song',
@@ -157,6 +171,7 @@ export const STRINGS = {
     instGuitar: '🎸 Guitar',
     instPiano: '🎹 Piano',
     instRecorder: '🪈 Recorder',
+    instSonodrum: '🥁 Sonodrum',
     notesOn: 'Notes: On',
     notesOff: 'Notes: Off',
     reset: 'Reset',
@@ -197,6 +212,19 @@ export const STRINGS = {
     recorderScaleHead: 'Matching Recorder Scale ({sys})',
     recorderScaleHint: 'Only chords are stored for this song. Play along using these notes:',
     recorderOrientHead: 'Chord Progression Reference',
+
+    sonodrumTuning: 'Tuning',
+    sonodrumSize: 'Tongues',
+    sonodrumKeyC: 'C Major',
+    sonodrumKeyD: 'D Major',
+    sonodrumLiveHead: 'Interactive Sonodrum - tap a tongue to hear',
+    sonodrumSheetHead: 'Numbered Notes (Jianpu)',
+    sonodrumAutoTranspose: '💡 Auto-transpose for {key} ({shift})',
+    sonodrumOffScaleWarn: '{count} note(s) fall outside this diatonic tuning',
+    sonodrumOffScaleTag: 'Off scale',
+    sonodrumOctaveHint: 'Octave adjusted',
+    sonodrumPracticeHint: 'Microphone checks each played tongue step by step',
+    presetSonodrum: 'Sonodrum (C Major)',
 
     tunerTitle: 'Tuner',
     tunerSubtitle: 'Start microphone or tap a reference tone',

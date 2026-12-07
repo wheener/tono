@@ -1,14 +1,16 @@
-import { GUITAR_CHORDS, SONGS } from './src/data.mjs';
+import { GUITAR_CHORDS, SONODRUM_PRESETS, SONGS } from './src/data.mjs';
 import {
   formatChordLabel,
   formatNoteName,
   formatPitchShort,
+  mapPitchToSonodrum,
   matchesPracticeNote,
   mergeImportedSongs,
   parseAbcSong,
   parseChordPro,
   pitchToFreq,
   suggestCapo,
+  suggestSonodrumTranspose,
   transposeChord,
   transposeChordPro,
   transposeNote,
@@ -19,12 +21,14 @@ import {
   renderGuitarChordSvg,
   renderPianoChordSvg,
   renderRecorderSvg,
+  renderSonodrumSvg,
   renderStaffSvg
 } from './src/renderers.mjs';
 import {
   playChordAccompaniment,
   playMelodyPreview,
   playReferenceTone,
+  playSonodrumTone,
   startMicTuner,
   stopMelodyPreview
 } from './src/tuner.mjs';
@@ -40,10 +44,12 @@ const state = {
   search: '',
   category: 'Alle',
   selectedSongId: SONGS[0].id,
-  instrument: 'guitar', // 'guitar' | 'piano' | 'recorder'
+  instrument: 'guitar', // 'guitar' | 'piano' | 'recorder' | 'sonodrum'
   showNotes: true,
   transpose: 0,
   guitarCapo: 0,
+  sonodrumKey: prefs.sonodrumKey || 'C',
+  sonodrumSize: prefs.sonodrumSize || 15,
   lang: prefs.lang || detectDefaultLang(typeof navigator !== 'undefined' ? navigator.language : 'de'),
   recorderSystem: prefs.recorderSystem || 'baroque',
   notation: prefs.notation || 'intl', // 'intl' | 'de'
@@ -115,9 +121,16 @@ function savePrefs() {
       countIn: state.countIn,
       loopMelody: state.loopMelody,
       playChords: state.playChords,
-      recorderSystem: state.recorderSystem
+      recorderSystem: state.recorderSystem,
+      sonodrumKey: state.sonodrumKey,
+      sonodrumSize: state.sonodrumSize
     })
   );
+}
+
+function getCurrentSonodrumPreset() {
+  const id = `${state.sonodrumKey}-${state.sonodrumSize}`;
+  return SONODRUM_PRESETS[id] || SONODRUM_PRESETS['C-15'];
 }
 
 function tr(key, params = {}) {
@@ -261,6 +274,7 @@ function applyStaticTranslations() {
     if (p === 'chromatic') btn.textContent = tr('presetChromatic');
     else if (p === 'guitar') btn.textContent = tr('presetGuitar');
     else if (p === 'recorder') btn.textContent = tr('presetRecorder');
+    else if (p === 'sonodrum') btn.textContent = tr('presetSonodrum');
   });
 
   setText('tuner-flat-lbl', tr('flatLabel'));
@@ -393,14 +407,18 @@ function highlightPlayingStep(idx, notes) {
   if (!detailEl) return;
 
   detailEl
-    .querySelectorAll('.staff-note.playing, .recorder-card.playing, .lyric-seg.playing, .melody-chip.playing, .diagram-card.playing')
+    .querySelectorAll('.staff-note.playing, .recorder-card.playing, .drum-card.playing, .lyric-seg.playing, .melody-chip.playing, .diagram-card.playing')
     .forEach((el) => el.classList.remove('playing'));
 
   const liveStatus = document.getElementById('live-piano-status');
   const liveWrap = document.getElementById('live-piano-wrap');
+  const liveDrumWrap = document.getElementById('live-drum-wrap');
 
   if (idx < 0 || !notes || !notes[idx]) {
     if (liveStatus) liveStatus.textContent = tr('livePianoHint');
+    if (liveDrumWrap) {
+      liveDrumWrap.innerHTML = renderSonodrumSvg(getCurrentSonodrumPreset(), null, state.notation);
+    }
     return;
   }
 
@@ -414,6 +432,21 @@ function highlightPlayingStep(idx, notes) {
   if (recCard) {
     recCard.classList.add('playing');
     recCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+
+  const drumCard = detailEl.querySelector(`[data-drum-idx="${idx}"]`);
+  if (drumCard) {
+    drumCard.classList.add('playing');
+    drumCard.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
+
+  if (liveDrumWrap) {
+    const mapped = mapPitchToSonodrum(note.pitch, getCurrentSonodrumPreset());
+    liveDrumWrap.innerHTML = renderSonodrumSvg(
+      getCurrentSonodrumPreset(),
+      mapped ? mapped.tongue.pitch : null,
+      state.notation
+    );
   }
 
   const lyricSeg = detailEl.querySelector(`[data-lyric-idx="${idx}"]`);
@@ -482,6 +515,7 @@ function renderSongDetail() {
       <button type="button" class="inst-btn ${state.instrument === 'guitar' ? 'active' : ''}" data-inst="guitar">${esc(tr('instGuitar'))}</button>
       <button type="button" class="inst-btn ${state.instrument === 'piano' ? 'active' : ''}" data-inst="piano">${esc(tr('instPiano'))}</button>
       <button type="button" class="inst-btn ${state.instrument === 'recorder' ? 'active' : ''}" data-inst="recorder">${esc(tr('instRecorder'))}</button>
+      <button type="button" class="inst-btn ${state.instrument === 'sonodrum' ? 'active' : ''}" data-inst="sonodrum">${esc(tr('instSonodrum'))}</button>
     </div>
 
     <div class="controls-bar">
@@ -667,9 +701,146 @@ function renderSongDetail() {
         .join('')}</div>`;
       html += `<h3>${esc(tr('recorderOrientHead'))}</h3><div class="lyrics-sheet">${renderChordProLines(processed.data)}</div>`;
     }
+  } else if (state.instrument === 'sonodrum') {
+    const preset = getCurrentSonodrumPreset();
+    const keyDisplay = formatNoteName(preset.key, state.notation);
+    const autoTrans = processed.kind === 'abc' ? suggestSonodrumTranspose(processed.data.notes, preset) : null;
+
+    html += `<div class="sonodrum-bar">
+      <div class="control-group">
+        <strong>${esc(tr('sonodrumTuning'))}:</strong>
+        <button type="button" class="small-btn ${state.sonodrumKey === 'C' ? 'active' : ''}" data-drum-key="C">${esc(tr('sonodrumKeyC'))}</button>
+        <button type="button" class="small-btn ${state.sonodrumKey === 'D' ? 'active' : ''}" data-drum-key="D">${esc(tr('sonodrumKeyD'))}</button>
+      </div>
+      <div class="control-group">
+        <strong>${esc(tr('sonodrumSize'))}:</strong>
+        <button type="button" class="small-btn ${state.sonodrumSize === 8 ? 'active' : ''}" data-drum-size="8">8</button>
+        <button type="button" class="small-btn ${state.sonodrumSize === 11 ? 'active' : ''}" data-drum-size="11">11</button>
+        <button type="button" class="small-btn ${state.sonodrumSize === 15 ? 'active' : ''}" data-drum-size="15">15</button>
+      </div>
+      ${
+        autoTrans && autoTrans.shift !== 0 && autoTrans.bestMisses < autoTrans.currentMisses
+          ? `<button type="button" id="btn-drum-autotrans" class="capo-tip-btn" data-shift="${autoTrans.shift}">
+              ${esc(
+                tr('sonodrumAutoTranspose', {
+                  key: `${keyDisplay}-${preset.size}`,
+                  shift: autoTrans.shift > 0 ? `+${autoTrans.shift}` : `${autoTrans.shift}`
+                })
+              )}
+            </button>`
+          : ''
+      }
+    </div>`;
+
+    if (autoTrans && autoTrans.currentMisses > 0) {
+      html += `<div class="info-banner">${esc(tr('sonodrumOffScaleWarn', { count: autoTrans.currentMisses }))}</div>`;
+    }
+
+    if (processed.kind === 'abc') {
+      const targetNote = processed.data.notes[Math.min(state.practiceIdx, processed.data.notes.length - 1)];
+      const mappedTarget = targetNote ? mapPitchToSonodrum(targetNote.pitch, preset) : null;
+      const targetLabel = mappedTarget
+        ? `${mappedTarget.tongue.digit}${mappedTarget.tongue.dot > 0 ? "'" : mappedTarget.tongue.dot < 0 ? '.' : ''} (${formatPitchShort(mappedTarget.tongue.pitch, state.notation)})`
+        : targetNote
+          ? formatPitchShort(targetNote.pitch, state.notation)
+          : '--';
+      const statusText = state.practiceDone
+        ? tr('practiceDone')
+        : state.practiceActive
+          ? tr('practiceStatus', {
+              target: targetLabel,
+              heard: state.practiceHeard,
+              cur: state.practiceIdx + 1,
+              total: processed.data.notes.length
+            })
+          : tr('sonodrumPracticeHint');
+
+      html += `<div id="practice-box" class="practice-box ${state.practiceDone ? 'hit' : ''}">
+        <div id="practice-status" class="practice-status">${esc(statusText)}</div>
+        <div class="control-group">
+          <button type="button" id="btn-practice-toggle" class="small-btn ${state.practiceActive ? 'active' : ''}">
+            ${esc(state.practiceActive ? tr('practiceStop') : tr('practiceStart'))}
+          </button>
+          <button type="button" id="btn-practice-reset" class="small-btn">${esc(tr('practiceReset'))}</button>
+        </div>
+      </div>`;
+      html += `<div id="practice-error" class="alert-box hidden"></div>`;
+    }
+
+    html += `<h3>${esc(tr('sonodrumLiveHead'))}</h3>`;
+    html += `<div id="live-drum-wrap" class="sonodrum-wrap">${renderSonodrumSvg(preset, null, state.notation)}</div>`;
+
+    if (processed.kind === 'abc') {
+      html += `<h3>${esc(tr('sonodrumSheetHead'))}</h3>`;
+      html += `<div class="drum-strip">${processed.data.notes
+        .map((n, idx) => {
+          const mapped = mapPitchToSonodrum(n.pitch, preset);
+          const activeIdx = state.practiceActive ? state.practiceIdx : state.playingNoteIdx;
+          const activeClass = idx === activeIdx ? 'playing' : '';
+          if (!mapped) {
+            return `<div class="drum-card offscale ${activeClass}" data-drum-idx="${idx}" data-note-pitch="${esc(n.pitch)}">
+              <div class="jianpu-num"><span>-</span></div>
+              <div class="drum-note-sub">${esc(formatPitchShort(n.pitch, state.notation))}</div>
+              <div class="drum-lyric-sub">${esc(n.lyric || tr('sonodrumOffScaleTag'))}</div>
+            </div>`;
+          }
+          const tng = mapped.tongue;
+          const dotTop = tng.dot > 0 ? '<span class="jianpu-dot active"></span>' : '<span class="jianpu-dot"></span>';
+          const dotBot = tng.dot < 0 ? '<span class="jianpu-dot active"></span>' : '<span class="jianpu-dot"></span>';
+          const noteLbl = formatPitchShort(tng.pitch, state.notation);
+          return `<div class="drum-card ${activeClass}" data-drum-idx="${idx}" data-drum-sound="${esc(tng.pitch)}" title="${mapped.octaveAdjusted ? esc(tr('sonodrumOctaveHint')) : ''}">
+            <div class="jianpu-num">${dotTop}<span>${esc(tng.digit)}</span>${dotBot}</div>
+            <div class="drum-note-sub">${esc(noteLbl)}</div>
+            ${n.lyric ? `<div class="drum-lyric-sub">${esc(n.lyric)}</div>` : ''}
+          </div>`;
+        })
+        .join('')}</div>`;
+    }
   }
 
   detailEl.innerHTML = html;
+
+  // Bind Sonodrum controls & delegated clicks
+  detailEl.querySelectorAll('[data-drum-key]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      stopAllPlaybackAndPractice();
+      state.sonodrumKey = btn.dataset.drumKey;
+      savePrefs();
+      renderSongDetail();
+    });
+  });
+
+  detailEl.querySelectorAll('[data-drum-size]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      stopAllPlaybackAndPractice();
+      state.sonodrumSize = Number(btn.dataset.drumSize) || 15;
+      savePrefs();
+      renderSongDetail();
+    });
+  });
+
+  document.getElementById('btn-drum-autotrans')?.addEventListener('click', (e) => {
+    stopAllPlaybackAndPractice();
+    const shift = Number(e.currentTarget.dataset.shift) || 0;
+    state.transpose = Math.max(-6, Math.min(6, state.transpose + shift));
+    renderSongDetail();
+  });
+
+  document.getElementById('live-drum-wrap')?.addEventListener('click', (e) => {
+    const tongueEl = e.target.closest('[data-drum-pitch]');
+    if (!tongueEl) return;
+    playSonodrumTone(pitchToFreq(tongueEl.dataset.drumPitch), 1.6);
+  });
+
+  detailEl.querySelectorAll('[data-drum-sound]').forEach((card) => {
+    card.addEventListener('click', () => {
+      playSonodrumTone(pitchToFreq(card.dataset.drumSound), 1.5);
+      const idx = Number(card.dataset.drumIdx);
+      if (!Number.isNaN(idx) && processed.kind === 'abc') {
+        highlightPlayingStep(idx, processed.data.notes);
+      }
+    });
+  });
 
   // Bind controls
   document.getElementById('btn-fav-song')?.addEventListener('click', () => {
@@ -797,6 +968,7 @@ function renderSongDetail() {
       countIn: state.countIn,
       loop: state.loopMelody,
       playChords: state.playChords,
+      toneStyle: state.instrument === 'sonodrum' ? 'sonodrum' : 'default',
       onCountIn: (beat) => {
         state.countInBeat = beat;
         const badge = document.getElementById('countin-badge');
@@ -975,6 +1147,16 @@ function getTunerPresets() {
       { label: 'F5', freq: 698.46 },
       { label: 'G5', freq: 783.99 },
       { label: 'A5', freq: 880.0 }
+    ],
+    sonodrum: [
+      { label: '1 - C4', freq: 261.63 },
+      { label: '2 - D4', freq: 293.66 },
+      { label: '3 - E4', freq: 329.63 },
+      { label: '4 - F4', freq: 349.23 },
+      { label: '5 - G4', freq: 392.0 },
+      { label: '6 - A4', freq: 440.0 },
+      { label: `7 - ${bName}4`, freq: 493.88 },
+      { label: "1' - C5", freq: 523.25 }
     ]
   };
 }

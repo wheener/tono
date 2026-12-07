@@ -833,3 +833,108 @@ body.stand-mode .container {
 .practice-box.hit .practice-status {
   color: #166534;
 }
+
+/* SONODRUM */
+.sonodrum-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
+.sonodrum-wrap {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.sonodrum-svg {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  display: block;
+}
+
+.drum-tongue {
+  cursor: pointer;
+}
+
+.drum-tongue:hover circle {
+  stroke-width: 3;
+}
+
+.drum-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.drum-card {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 10px;
+  padding: 8px 6px;
+  min-width: 64px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.drum-card.playing {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 3px #fde68a;
+  transform: translateY(-2px);
+}
+
+.drum-card.offscale {
+  background: #fef2f2;
+  border: 1px dashed #fca5a5;
+  color: #991b1b;
+}
+
+.jianpu-num {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.jianpu-dot {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  margin: 2px 0;
+}
+
+.jianpu-dot.active {
+  background: currentColor;
+}
+
+.drum-note-sub {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #0f766e;
+  margin-top: 2px;
+}
+
+.drum-lyric-sub {
+  font-size: 0.76rem;
+  color: #334155;
+  margin-top: 2px;
+}

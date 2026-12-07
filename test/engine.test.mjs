@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { GUITAR_CHORDS, PIANO_CHORDS, RECORDER_FINGERINGS, SONGS } from '../src/data.mjs';
+import { GUITAR_CHORDS, PIANO_CHORDS, RECORDER_FINGERINGS, SONODRUM_PRESETS, SONGS } from '../src/data.mjs';
 import { STRINGS, detectDefaultLang, t, tCategory } from '../src/i18n.mjs';
 import {
   detectPitchYIN,
@@ -9,11 +9,13 @@ import {
   formatNoteName,
   formatPitchShort,
   freqToNoteInfo,
+  mapPitchToSonodrum,
   matchesPracticeNote,
   mergeImportedSongs,
   parseAbcSong,
   parseChordPro,
   suggestCapo,
+  suggestSonodrumTranspose,
   transposeChord,
   transposeNote,
   transposeParsedSong
@@ -22,6 +24,7 @@ import {
   renderGuitarChordSvg,
   renderPianoChordSvg,
   renderRecorderSvg,
+  renderSonodrumSvg,
   renderStaffSvg
 } from '../src/renderers.mjs';
 
@@ -217,4 +220,41 @@ test('i18n DE and EN dictionaries match completely and format strings', () => {
   assert.equal(t('en', 'capoTip', { capo: 3, saved: 1 }), '💡 Tip: Capo fret 3 saves 1 barre chord(s)');
   assert.equal(tCategory('Kinderlieder', 'en'), 'Kids');
   assert.equal(tCategory('Kinderlieder', 'de'), 'Kinderlieder');
+});
+
+test('Sonodrum presets, Jianpu mapping, auto-transpose, and SVG renderer work cleanly', () => {
+  for (const key of ['C', 'D']) {
+    for (const size of [8, 11, 15]) {
+      const preset = SONODRUM_PRESETS[`${key}-${size}`];
+      assert.ok(preset, `Missing preset ${key}-${size}`);
+      assert.equal(preset.tongues.length, size);
+    }
+  }
+
+  const c8 = SONODRUM_PRESETS['C-8'];
+  const c4 = mapPitchToSonodrum('C4', c8);
+  assert.equal(c4.exact, true);
+  assert.equal(c4.tongue.digit, '1');
+  assert.equal(c4.tongue.dot, 0);
+
+  const d5Fallback = mapPitchToSonodrum('D5', c8);
+  assert.equal(d5Fallback.exact, false);
+  assert.equal(d5Fallback.octaveAdjusted, true);
+  assert.equal(d5Fallback.tongue.pitch, 'D4');
+
+  const c15 = SONODRUM_PRESETS['C-15'];
+  assert.equal(mapPitchToSonodrum('F#4', c15), null);
+
+  // Oh Tannenbaum (K:G with F#4) onto C-15 needs a transpose shift to reach 0 misses
+  const tannenbaum = parseAbcSong(SONGS.find((s) => s.id === 'oh-tannenbaum').abc);
+  const suggestion = suggestSonodrumTranspose(tannenbaum.notes, c15);
+  assert.ok(suggestion.currentMisses > 0);
+  assert.equal(suggestion.bestMisses, 0);
+  assert.notEqual(suggestion.shift, 0);
+
+  const drumSvg = renderSonodrumSvg(c15, 'G4', 'de');
+  assert.ok(drumSvg.startsWith('<svg'));
+  assert.ok(drumSvg.endsWith('</svg>'));
+  assert.ok(!drumSvg.includes('NaN') && !drumSvg.includes('undefined'));
+  assert.ok(drumSvg.includes('>H<'));
 });

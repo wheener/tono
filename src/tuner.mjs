@@ -58,6 +58,40 @@ export function playMetronomeClick(accent = false) {
   osc.stop(now + 0.07);
 }
 
+export function playSonodrumTone(freq, durationSec = 1.6) {
+  const ctx = getAudioContext();
+  if (!ctx || !freq) return;
+
+  const now = ctx.currentTime;
+  const fundamental = ctx.createOscillator();
+  const overtone = ctx.createOscillator();
+  const g1 = ctx.createGain();
+  const g2 = ctx.createGain();
+
+  fundamental.type = 'sine';
+  fundamental.frequency.setValueAtTime(freq, now);
+  overtone.type = 'sine';
+  overtone.frequency.setValueAtTime(freq * 2, now);
+
+  g1.gain.setValueAtTime(0.001, now);
+  g1.gain.exponentialRampToValueAtTime(0.28, now + 0.015);
+  g1.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+  g2.gain.setValueAtTime(0.001, now);
+  g2.gain.exponentialRampToValueAtTime(0.045, now + 0.012);
+  g2.gain.exponentialRampToValueAtTime(0.001, now + durationSec * 0.45);
+
+  fundamental.connect(g1);
+  overtone.connect(g2);
+  g1.connect(ctx.destination);
+  g2.connect(ctx.destination);
+
+  fundamental.start(now);
+  overtone.start(now);
+  fundamental.stop(now + durationSec + 0.03);
+  overtone.stop(now + durationSec * 0.5 + 0.03);
+}
+
 export function playChordAccompaniment(chordName, durationSec = 1.4) {
   const ctx = getAudioContext();
   if (!ctx || !chordName) return;
@@ -101,6 +135,7 @@ export function playMelodyPreview(notes, optionsOrBpm = 110, onStep = null, onDo
   const countIn = Boolean(opts.countIn);
   const loop = Boolean(opts.loop);
   const playChords = opts.playChords !== false;
+  const toneStyle = opts.toneStyle || 'default';
   const stepCb = opts.onStep || onStep;
   const countInCb = opts.onCountIn || null;
   const doneCb = opts.onDone || onDone;
@@ -148,7 +183,11 @@ export function playMelodyPreview(notes, optionsOrBpm = 110, onStep = null, onDo
           playChordAccompaniment(n.chord, Math.max(0.8, durSec * 2));
         }
         if (n.pitch) {
-          playReferenceTone(pitchToFreq(n.pitch), durSec * 0.9);
+          if (toneStyle === 'sonodrum') {
+            playSonodrumTone(pitchToFreq(n.pitch), Math.max(0.7, durSec * 1.4));
+          } else {
+            playReferenceTone(pitchToFreq(n.pitch), durSec * 0.9);
+          }
         }
       }, offsetMs);
       timers.push(startTimer);

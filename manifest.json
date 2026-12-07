@@ -1,7 +1,7 @@
 {
-  "name": "Tono - Guitar, Piano & Recorder",
+  "name": "Tono - Guitar, Piano, Recorder & Sonodrum",
   "short_name": "Tono",
-  "description": "Offline PWA showing switchable chords, fingerings, sheet music, and a chromatic tuner for guitar, piano, and recorder.",
+  "description": "Offline PWA showing switchable chords, fingerings, numbered Sonodrum layouts, sheet music, and a chromatic tuner.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#f4f6fb",
