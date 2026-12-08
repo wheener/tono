@@ -142,7 +142,7 @@ L:1/4
 K:C
 "C" C D E F | "G" G2 G2 | "F" A A A A | "C" G4 |
 w:Al-le mei-ne Ent-chen schwim-men auf dem See,
-"F" A A A A | "C" G4 | "G" F F F F | "C" E2 E2 | "G" G G G G | "C" C4 |
+"F" A A A A | "C" G4 | "G" F F F F | "C" E2 E2 | "G" D D D D | "C" C4 |
 w:schwim-men auf dem See, Köpf-chen in das Was-ser, Schwänz-chen in die Höh!`
   },
   {
@@ -171,10 +171,10 @@ w:Stock und Hut steht ihm gut, ist gar wohl-ge-mut.`
     abc: `T:Bruder Jakob
 M:4/4
 L:1/4
-K:C
-"C" C D E C | "C" C D E C | "C" E F G2 | "C" E F G2 |
+K:F
+"F" F G A F | "F" F G A F | "F" A B c2 | "F" A B c2 |
 w:Bru-der Ja-kob, Bru-der Ja-kob, schläfst du noch, schläfst du noch?
-"G" G/2 A/2 G/2 F/2 "C" E C | "G" G/2 A/2 G/2 F/2 "C" E C | "G" C G C2 | "G" C G "C" C2 |
+"C7" c/2 d/2 c/2 B/2 "F" A F | "C7" c/2 d/2 c/2 B/2 "F" A F | "F" F "C7" C "F" F2 | "F" F "C7" C "F" F2 |
 w:Hörst du nicht die Glo-cken, hörst du nicht die Glo-cken, ding dang dong, ding dang dong.`
   },
   {
@@ -188,10 +188,10 @@ w:Hörst du nicht die Glo-cken, hörst du nicht die Glo-cken, ding dang dong, di
 M:4/4
 L:1/4
 K:C
-"C" C D E F | "G" G E "C" C2 | "F" A F "C" G E | "G" D2 "C" C2 |
-w:Fuchs, du hast die Gans ge-stoh-len, gib sie wie-der her,
-"G" G F E D | "C" E2 C2 | "G" G F E D | "C" E2 C2 |
-w:gib sie wie-der her, sonst wird dich der Jä-ger ho-len!`
+"C" C D E F | "G" G G G G | "F" A F c A | "C" G4 |
+w:Fuchs, du hast die Gans ge-stoh-len, gib sie wie-der her!
+"F" A F c A | "C" G4 | "G" G F F F | "C" F E E E | "G" E D E D | "C" C4 |
+w:Gib sie wie-der her! Sonst wird dich der Jä-ger ho-len mit dem Schieß-ge-wehr!`
   },
   {
     id: 'kommt-ein-vogel-geflogen',
@@ -204,9 +204,9 @@ w:gib sie wie-der her, sonst wird dich der Jä-ger ho-len!`
 M:3/4
 L:1/4
 K:F
-"F" F A c | "F" c2 A | "C7" B G E | "F" F3 |
+"F" F A c | "F" c A "C7" B | G2 G | "C7" A B G | "F" A G F |
 w:Kommt ein Vo-gel ge-flo-gen, setzt sich nie-der auf mein Fuß,
-"Bb" d f d | "F" c A c | "C7" B G E | "F" F3 |
+"Bb" d d d | "F" c A F | "C7" G2 G | "C7" B G E | "F" F A F |
 w:hat ein Brief-lein im Schna-bel, von der Mut-ter ei-nen Gruß.`
   },
   {
@@ -217,12 +217,12 @@ w:hat ein Brief-lein im Schna-bel, von der Mut-ter ei-nen Gruß.`
     type: 'abc',
     bpm: 112,
     abc: `T:Backe, backe Kuchen
-M:4/4
+M:2/4
 L:1/4
 K:C
-"C" G E G E | "G" F D F D | "C" C D E F | "G" G2 G2 |
+"C" G E | G E | "G" F D | "C" C D | E F | "G" G G | "C" E2 |
 w:Ba-cke, ba-cke Ku-chen, der Bä-cker hat ge-ru-fen!
-"F" A A "C" G G | "G" F F "C" E2 | "G" D D G F | "C" E2 C2 |
+"F" A A | "C" G G | "G" F F | "C" E E | "G" D D | G F | "G" E D | "C" C C |
 w:Wer will gu-ten Ku-chen ba-cken, der muss ha-ben sie-ben Sa-chen.`
   },
   {
@@ -239,7 +239,7 @@ K:G
 "G" D/2 D/2 | E D G | "D" F2 D/2 D/2 | E D A | "G" G2 D/2 D/2 |
 w:Hap-py Birth-day to you, hap-py Birth-day to you, hap-py
 "G" d B G | "C" F E c/2 c/2 | "G" B G "D" A | "G" G2 |
-w:Birth-day lie-bes Ge-burts-tags-kind, hap-py Birth-day to you!`
+w:Birth-day lie-bes Kind, hap-py Birth-day to you!`
   },
   {
     id: 'oh-tannenbaum',
@@ -252,10 +252,10 @@ w:Birth-day lie-bes Ge-burts-tags-kind, hap-py Birth-day to you!`
 M:3/4
 L:1/4
 K:G
-"G" D | G/2 G/2 G A | "D" B/2 B/2 B B | "D7" A B c | "G" F A G |
-w:Oh Tan-nen-baum, oh Tan-nen-baum, wie treu sind dei-ne Blät-ter!
-"G" d d B | "C" e2 d | "D7" d c c | "G" B2 |
-w:Du grünst nicht nur zur Som-mers-zeit, nein auch im Win-ter, wenn es schneit.`
+"G" D | G3/4 G/4 G A | B3/4 B/4 B B | "D7" A B c | F A "G" G |
+w:O Tan-nen-baum, o Tan-nen-baum, wie treu sind dei-ne Blät-ter!
+"G" d/2 d/2 | B e2 d/2 d/2 | "C" c c2 c/2 c/2 | "D7" A d2 c/2 c/2 | "G" B B2 |
+w:Du grünst nicht nur zur Som-mers-zeit, nein, auch im Win-ter, wenn es schneit.`
   },
   {
     id: 'stille-nacht',
@@ -269,13 +269,13 @@ M:3/4
 L:1/4
 K:C
 "C" G3/2 A/2 G | E3 | "C" G3/2 A/2 G | E3 |
-w:Stil-le Nacht, hei-li-ge Nacht!
+w:Stil-le Nacht, * hei-li-ge Nacht! *
 "G" d2 d | B3 | "C" c2 c | G3 |
 w:Al-les schläft, ein-sam wacht
 "F" A2 A | "C" c3/2 B/2 A | G3/2 A/2 G | E3 |
 w:nur das trau-te hoch-hei-li-ge Paar.
 "G" d2 d | f3/2 d/2 B | "C" c3 | e3 | "G" c G E | G3/2 F/2 D | "C" C3 |
-w:Hol-der Kna-be im lo-cki-gen Haar, schlaf in himm-li-scher Ruh!`
+w:Hol-der Kna-be im lock'-gen * Haar, schlaf in himm-li-scher * Ruh!`
   },
   {
     id: 'alle-jahre-wieder',
@@ -303,10 +303,10 @@ w:auf die Er-de nie-der, wo wir Men-schen sind.`
     abc: `T:Ihr Kinderlein, kommet
 M:2/4
 L:1/4
-K:C
-"C" G | G E | G G | E G | "G" F D | B2 |
+K:F
+"F" c | c A c | c A c | "C7" B G B | "F" A2 |
 w:Ihr Kin-der-lein, kom-met, oh kom-met doch all!
-"C" G | G E | G G | E G | "G" F D | "C" C2 |
+"F" c | c A c | c A c | "C7" B G E | "F" F2 |
 w:Zur Krip-pe her kom-met in Beth-le-hems Stall.`
   },
   {
@@ -323,7 +323,7 @@ K:C
 "C" E E E2 | E E E2 | E G C D | E4 |
 w:Jin-gle bells, jin-gle bells, jin-gle all the way!
 "F" F F F F | "C" F E E E/2 E/2 | "G" E D D E | D2 G2 |
-w:Oh what fun it is to ride in a one-horse o-pen sleigh!
+w:Oh what fun it is to ride in a one-horse o-pen sleigh! Hey!
 "C" E E E2 | E E E2 | E G C D | E4 |
 w:Jin-gle bells, jin-gle bells, jin-gle all the way!
 "F" F F F F | "C" F E E E/2 E/2 | "G" G G F D | "C" C4 |
@@ -356,10 +356,12 @@ K:G
 M:3/4
 L:1/4
 K:C
-"C" G2 E | "C" G2 E | "G" F D2 | "G" D3 | "G" D E F | "G" D E F |
-w:Ku-ckuck, Ku-ckuck, ruft's aus dem Wald! Las-set uns sin-gen,
-"C" G E2 | "C" G E2 | "G" F D2 | "C" C3 |
-w:tan-zen und sprin-gen, Früh-ling wird's bald.`
+"C" G2 E | G2 E | "G" F D D | D2 z |
+w:Ku-ckuck, Ku-ckuck, ruft's aus dem Wald!
+"G" D E F | "C" E2 G | "G" D E F | "C" E2 G |
+w:Las-set uns sin-gen, tan-zen und sprin-gen!
+"C" G2 E | G2 E | "G" F D D | "C" C2 z |
+w:Früh-ling, Früh-ling wird es nun bald!`
   },
   {
     id: 'summ-summ-summ',
@@ -373,11 +375,11 @@ M:2/4
 L:1/4
 K:C
 "C" G F | E2 | "G" D E | F D | "C" C2 |
-w:Summ, summ, summ, Bienchen summ he-rum!
+w:Summ, summ, summ, Bien-chen summ he-rum!
 "C" E F | G E | "G" D E | F D | "C" E F | G E | "G" D E | F D |
 w:Ei wir tun dir nichts zu Lei-de, flieg nur aus in Wald und Hei-de!
 "C" G F | E2 | "G" D E | F D | "C" C2 |
-w:Summ, summ, summ, Bienchen summ he-rum!`
+w:Summ, summ, summ, Bien-chen summ he-rum!`
   },
   {
     id: 'schlaf-kindlein-schlaf',
@@ -390,10 +392,12 @@ w:Summ, summ, summ, Bienchen summ he-rum!`
 M:4/4
 L:1/4
 K:C
-"C" E2 D2 | C4 | "C" E2 D2 | C4 |
-w:Schlaf, Kind-lein, schlaf, der Va-ter hüt' die Schaf!
-"F" F2 F2 | "C" E2 E2 | "G" D2 D2 | "C" C4 |
-w:Die Mut-ter schüt-telt's Bäu-me-lein, da fällt her-ab ein Träu-me-lein.`
+"C" E2 D D | C4 | "C" E E E D | "G" D2 "C" C2 |
+w:Schlaf, Kind-lein, schlaf! Der Va-ter hüt' die Schaf.
+"F" F F F F | "C" E E E E | "G" D D D D | "G" E D D "C" C |
+w:Die Mut-ter schüt-telt's Bäu-me-lein, da fällt her-ab ein Träu-me-lein.
+"C" E2 D D | C4 |
+w:Schlaf, Kind-lein, schlaf!`
   },
   {
     id: 'laterne-laterne',
@@ -406,7 +410,7 @@ w:Die Mut-ter schüt-telt's Bäu-me-lein, da fällt her-ab ein Träu-me-lein.`
 M:2/4
 L:1/4
 K:C
-"C" G G | E2 | "C" G G | E2 | "F" G A | "C" G E | "G" F D | "C" C2 |
+"C" G G | E2 | "C" G G | E2 | "F" G A | "C" G E | "G" D2 | "C" C2 |
 w:La-ter-ne, La-ter-ne, Son-ne, Mond und Ster-ne!`
   },
   {
@@ -486,10 +490,10 @@ w:wir be-tre-ten feu-er-trun-ken, Himm-li-sche, dein Hei-lig-tum!`
 M:4/4
 L:1/4
 K:G
-"G" G | "C" A G c B | "D" A2 "G" G2 | "G" B B "C" c B | "D" A4 |
+"G" G | "C" A G c B | "D" A2 "G" G2 | "G" B B "C" c d | "D" B2 A2 |
 w:Der Mond ist auf-ge-gan-gen, die gold-nen Stern-lein pran-gen
 "G" G | "C" A G c B | "D" A2 "G" G2 | "G" B c d c | "D" B2 A2 | "G" G4 |
-w:am Him-mel hell und klar, der Wald steht schwarz und schwei-get.`
+w:am Him-mel hell und klar, der Wald steht schwarz und schwei-get. *`
   },
   {
     id: 'muss-i-denn',
@@ -502,10 +506,10 @@ w:am Him-mel hell und klar, der Wald steht schwarz und schwei-get.`
 M:4/4
 L:1/4
 K:C
-"C" C E G G | "F" A F "C" G2 | "G" F D "C" E C | "G" D2 G2 |
-w:Muss i denn, muss i denn zum Städ-te-le hin-aus, Städ-te-le hin-aus,
-"C" C E G G | "F" A F "C" G2 | "G" F D E D | "C" C4 |
-w:und du, mein Schatz, bleibst hier!`
+"C" C E G | "C" C E G | "F" A F "C" G E | "G" D2 D2 |
+w:Muss i denn, muss i denn zum Städ-te-le hin-aus,
+"G" D F A | "C" G E C | "G" D E F D | "C" C4 |
+w:Städ-te-le hin-aus, und du, mein Schatz, bleibst hier!`
   },
   {
     id: 'amazing-grace',
@@ -519,9 +523,9 @@ M:3/4
 L:1/4
 K:G
 "G" D | G2 B/2 G/2 | B2 A | "C" G2 E | "G" D2 D | G2 B/2 G/2 | B2 A | "D" d3 |
-w:A-ma-zing grace how sweet the sound that saved a wretch like me.
+w:A-ma-zing * grace how sweet the sound that saved a * wretch like me.
 "G" d2 B | d2 B/2 G/2 | B2 A | "C" G2 E | "G" D2 D | G2 B/2 G/2 | "D" B2 A | "G" G3 |
-w:I once was lost, but now am found, was blind, but now I see.`
+w:I once was lost, * but now am found, was blind, but now * I * see.`
   },
   {
     id: 'oh-susanna',
@@ -534,12 +538,12 @@ w:I once was lost, but now am found, was blind, but now I see.`
 M:4/4
 L:1/4
 K:C
-"C" C/2 D/2 | E G G A | G E C D | E E D C | "G" D3 C/2 D/2 |
-w:I came from A-la-ba-ma with my ban-jo on my knee, I'm
+"C" C/2 D/2 | E G G A | G E C D | E E D C | "G" D3 D/2 |
+w:I came from A-la-ba-ma with my ban-jo on my knee, * I'm
 "C" E G G A | G E C D | "G" E E D D | "C" C3 |
-w:go-ing to Lou-i-si-a-na, my true love for to see.
+w:go-ing to Lou-i-si-a-na, my true love to see.
 "F" F2 F2 | A2 A2 | "C" A G G E | "G" D3 C/2 D/2 |
-w:Oh! Su-san-na, oh don't you cry for me, for I
+w:Oh! Su-san-na, don't you cry for me, for I
 "C" E G G A | G E C D | "G" E E D D | "C" C3 |
 w:came from A-la-ba-ma with my ban-jo on my knee.`
   },
@@ -557,7 +561,7 @@ K:C
 "C" C E F | G4 | z C E F | G4 | z C E F | G2 E2 | C2 E2 | "G" D4 |
 w:Oh when the saints go march-ing in, oh when the saints go march-ing in,
 z E E D | "C" C2 C E | "C7" G2 G F | "F" F4 | z E F G | "C" E2 C2 | "G" D2 D2 | "C" C4 |
-w:oh Lord I want to be in that num-ber, when the saints go march-ing in.`
+w:oh Lord I want to be in that num-ber, oh when the saints go march-ing in.`
   },
   {
     id: 'greensleeves',
@@ -571,9 +575,9 @@ M:3/4
 L:1/4
 K:Am
 "Am" A | c2 d | e3/2 f/2 e | "G" d2 B | G3/2 A/2 B | "Am" c2 A | A3/2 ^G/2 A | "E7" B2 ^G | E2 A |
-w:A-las, my love, you do me wrong to cast me off dis-cour-teous-ly, for
+w:A-las, my love, * you do me wrong * to cast me off dis-cour-teous-ly, * * for
 "Am" c2 d | e3/2 f/2 e | "G" d2 B | G3/2 A/2 B | "F" c3/2 B/2 A | "E7" ^G3/2 ^F/2 ^G | "Am" A3 |
-w:I have loved you so long, de-light-ing in your com-pa-ny.`
+w:I have loved * you so long, * de-light-ing in your com- * pa- * ny.`
   },
   {
     id: 'scarborough-fair',
@@ -618,8 +622,10 @@ w:weihnacht-lich glän-zet der Wald: Freu-e dich, Christ-kind kommt bald!`
 M:2/4
 L:1/4
 K:C
-"C" G E | G E | "G" F/2 D/2 F/2 D/2 | "C" E2 | "F" A F | "C" G E | "G" F/2 D/2 F/2 D/2 | "C" C2 |
-w:Kling, Glöck-chen, klin-ge-lin-ge-ling, kling, Glöck-chen, kling!`
+"C" G | E G | "G" F/2 D/2 F/2 D/2 | "C" E2 | "C" G E | "G" D2 | "C" C2 |
+w:Kling, Glöck-chen, klin-ge-lin-ge-ling, kling, Glöck-chen, kling!
+"F" F F | "C" E E | "G" D2 | "C" C2 | "F" F F | "C" E E | "G" D2 | "C" C2 |
+w:Lasst mich ein, ihr Kin-der, ist so kalt der Win-ter!`
   },
   {
     id: 'we-wish-you-a-merry-christmas',

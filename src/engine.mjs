@@ -135,7 +135,11 @@ function tokenizeAbcLyricLine(raw) {
     const subParts = part.split(/(?<=-)/);
     for (const sub of subParts) {
       if (!sub) continue;
-      if (sub === '*' || sub === '|') continue;
+      if (sub === '|') continue;
+      if (sub === '*') {
+        tokens.push('');
+        continue;
+      }
       tokens.push(sub.replace(/_/g, ''));
     }
   }
