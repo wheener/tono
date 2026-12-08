@@ -642,6 +642,26 @@ K:G
 w:We wish you a mer-ry Christ-mas, we wish you a mer-ry Christ-mas, we
 "B7" B B/2 c/2 B/2 A/2 | "Em" G E D/2 D/2 | "C" E "D" A F | "G" G2 |
 w:wish you a mer-ry Christ-mas and a hap-py New Year!`
+  },
+  {
+    id: 'gickerl-gockerl',
+    title: 'Gickerl, Gockerl (Kikerikiki)',
+    artist: 'Traditionell (Bayern / Österreich)',
+    category: 'Kinderlieder',
+    type: 'abc',
+    bpm: 118,
+    abc: `T:Gickerl, Gockerl (Kikerikiki)
+M:4/4
+L:1/4
+K:C
+"C" C E G G | E C "G7" D2 | F A A F | D4 |
+w:Bin i net a schö-na Hahn? Ki-ke-ri-ki-ki!
+"C" E G c c | B A G2 | "G7" A B c B | "C" c4 |
+w:Schauts grad her, was i alls ko! Ki-ke-ri-ki-ki!
+"C" c B A G | "F" F E D2 | "G7" E F B2 | "C" c4 |
+w:Gi-ckerl, Go-ckerl, dro-ben auf dem Mist, ju-che!
+"C" c B A G | "G7" F E D B | "C" c4 |
+w:Gi-ckerl, Go-ckerl, dro-ben auf dem Mist!`
   }
 ];
 
