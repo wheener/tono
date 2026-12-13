@@ -8,7 +8,7 @@ Offline-capable Progressive Web App (PWA) for 10 instruments (guitar 1/2-4/4, uk
 
 - **Switchable Instruments (10):** Guitar (1/2, 3/4, 4/4), Ukulele (`G-C-E-A`), Piano, Soprano Recorder (Baroque & German), Sonodrum (C & D major, 8 / 11 / 15 tongues), Trumpet (Bb & solo), Saxophone (Alto Eb & Tenor Bb), Children's Violin (1/4 - 4/4, 1st position), C Major Harmonica, and Xylophone / Glockenspiel (colored C major & chromatic)
 - **Sonodrum Numbered Notes (Jianpu):** Interactive circular tongue drum layout with warm steel-drum synthesis and 1-click auto-transpose to fit diatonic scales
-- **31 Built-In Songs:** German and English children's songs, classics, and Christmas carols with full melody, chords, and lyrics
+- **40 Built-In Songs:** German and English children's songs, classics, and Christmas carols with full melody, chords, and lyrics
 - **Interactive Playback:** Adjustable tempo (50 - 125 %), 4-beat count-in, loop mode, chord accompaniment, and live note highlighting
 - **Guitar Capo Assistant:** Automatically suggests capo frets to avoid difficult barre chords
 - **Recorder Pitch Check:** Live microphone practice mode verifies played notes step by step

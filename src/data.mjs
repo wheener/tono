@@ -662,6 +662,136 @@ w:Schauts grad her, was i alls ko! Ki-ke-ri-ki-ki!
 w:Gi-ckerl, Go-ckerl, dro-ben auf dem Mist, ju-che!
 "C" c B A G | "G7" F E D B | "C" c4 |
 w:Gi-ckerl, Go-ckerl, dro-ben auf dem Mist!`
+  },
+  {
+    id: 'alle-voegel-sind-schon-da',
+    title: 'Alle Vögel sind schon da',
+    artist: 'Traditionell',
+    category: 'Kinderlieder',
+    type: 'abc',
+    bpm: 112,
+    abc: `T:Alle Vögel sind schon da
+M:4/4
+L:1/4
+K:C
+"C" C E G | "F" c A "C" G2 | "F" F F "C" E E | "G" D D "C" C2 |
+w:Al-le Vö-gel sind schon da, al-le Vö-gel, al-le!
+"G" D D E F | "C" E C G2 | "G" D D E F | "C" E C G2 |
+w:Welch ein Sin-gen, Mu-si-ziern, Pfei-fen, Zwit-schern, Ti-ri-liern!
+"C" C E G | "F" c A "C" G2 | "F" F F "C" E E | "G" D D "C" C2 |
+w:Früh-ling will nun ein-mar-schiern, kommt mit Sang und Schal-le.`
+  },
+  {
+    id: 'hoppe-hoppe-reiter',
+    title: 'Hoppe, hoppe Reiter',
+    artist: 'Traditionell',
+    category: 'Kinderlieder',
+    type: 'abc',
+    bpm: 112,
+    abc: `T:Hoppe, hoppe Reiter
+M:2/4
+L:1/4
+K:C
+"C" G/2 G/2 E/2 E/2 | G E | "G" F/2 F/2 D | "C" E/2 E/2 C |
+w:Hop-pe, hop-pe Rei-ter, wenn er fällt, dann schreit er!
+"C" G/2 G/2 E/2 E/2 | G E | "G" F/2 F/2 D | "C" C2 |
+w:Fällt er in den Gra-ben, fres-sen ihn die Ra-ben!`
+  },
+  {
+    id: 'bi-ba-butzemann',
+    title: 'Es tanzt ein Bi-Ba-Butzemann',
+    artist: 'Traditionell',
+    category: 'Kinderlieder',
+    type: 'abc',
+    bpm: 116,
+    abc: `T:Es tanzt ein Bi-Ba-Butzemann
+M:2/4
+L:1/4
+K:C
+"C" C | E G | "C" G E | "G" F D | "C" E C | "C" E G | "G" F D | "C" C2 |
+w:Es tanzt ein Bi-Ba-But-ze-mann in un-serm Haus he-rum!
+"F" A/2 A/2 A | "C" G/2 G/2 G | "G" F D | "C" E C |
+w:Es tanzt ein Bi-Ba-But-ze-mann al-lein!`
+  },
+  {
+    id: 'auf-der-mauer',
+    title: 'Auf der Mauer, auf der Lauer',
+    artist: 'Traditionell',
+    category: 'Kinderlieder',
+    type: 'abc',
+    bpm: 118,
+    abc: `T:Auf der Mauer, auf der Lauer
+M:4/4
+L:1/4
+K:C
+"C" G/2 G/2 E G | G/2 G/2 E G | "F" A A F A | "C" G4 |
+w:Auf der Mau-er, auf der Lau-er sitzt 'ne klei-ne Wan-ze!
+"G" F/2 F/2 D F | "C" E/2 E/2 C E | "G" D D G F | "C" E2 C2 |
+w:Seht euch nur die Wan-ze an, wie die Wan-ze tan-zen kann!`
+  },
+  {
+    id: 'schneefloeckchen-weissroeckchen',
+    title: 'Schneeflöckchen, Weißröckchen',
+    artist: 'Hedwig Haberkern',
+    category: 'Weihnachten',
+    type: 'abc',
+    bpm: 100,
+    abc: `T:Schneeflöckchen, Weißröckchen
+M:3/4
+L:1/4
+K:C
+"C" E E E | D D C | "G" G G F | E2 D |
+w:Schnee-flöck-chen, Weiß-röck-chen, wann kommst du ge-schneit?
+"C" E E E | D D C | "G" G G F | E2 "C" C |
+w:Du wohnst in den Wol-ken, dein Weg ist so weit.`
+  },
+  {
+    id: 'lasst-uns-froh-und-munter-sein',
+    title: 'Lasst uns froh und munter sein',
+    artist: 'Traditionell',
+    category: 'Weihnachten',
+    type: 'abc',
+    bpm: 112,
+    abc: `T:Lasst uns froh und munter sein
+M:2/4
+L:1/4
+K:F
+"F" C | F/2 F/2 G/2 G/2 | A2 F | "F" C | F/2 F/2 G/2 G/2 | A2 F |
+w:Lasst uns froh und mun-ter sein und uns recht von Her-zen freu'n!
+"F" c | A A "Bb" B B | "F" c c A c | "C7" B B A A | G G "F" F2 |
+w:Lus-tig, lus-tig, tra-la-la-la-la, bald ist Ni-ko-laus-a-bend da!`
+  },
+  {
+    id: 'london-bridge',
+    title: 'London Bridge Is Falling Down',
+    artist: 'English Traditional',
+    category: 'Kinderlieder',
+    type: 'abc',
+    bpm: 116,
+    abc: `T:London Bridge Is Falling Down
+M:4/4
+L:1/4
+K:C
+"C" G A G F | E F G2 | "G" D E F2 | "C" E F G2 |
+w:Lon-don Bridge is fal-ling down, fal-ling down, fal-ling down,
+"C" G A G F | E F G2 | "G" D2 G2 | "C" E2 C2 |
+w:Lon-don Bridge is fal-ling down, my fair la-dy.`
+  },
+  {
+    id: 'mary-had-a-little-lamb',
+    title: 'Mary Had a Little Lamb',
+    artist: 'English Traditional',
+    category: 'Kinderlieder',
+    type: 'abc',
+    bpm: 114,
+    abc: `T:Mary Had a Little Lamb
+M:4/4
+L:1/4
+K:C
+"C" E D C D | E E E2 | "G" D D D2 | "C" E G G2 |
+w:Ma-ry had a lit-tle lamb, lit-tle lamb, lit-tle lamb,
+"C" E D C D | E E E E | "G" D D E D | "C" C4 |
+w:Ma-ry had a lit-tle lamb, its fleece was white as snow.`
   }
 ];
 
