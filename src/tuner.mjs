@@ -58,6 +58,40 @@ export function playMetronomeClick(accent = false) {
   osc.stop(now + 0.07);
 }
 
+export function playXylophoneTone(freq, durationSec = 1.1) {
+  const ctx = getAudioContext();
+  if (!ctx || !freq) return;
+
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const chime = ctx.createOscillator();
+  const g1 = ctx.createGain();
+  const g2 = ctx.createGain();
+
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(freq, now);
+  chime.type = 'sine';
+  chime.frequency.setValueAtTime(freq * 4, now);
+
+  g1.gain.setValueAtTime(0.001, now);
+  g1.gain.exponentialRampToValueAtTime(0.26, now + 0.008);
+  g1.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+  g2.gain.setValueAtTime(0.001, now);
+  g2.gain.exponentialRampToValueAtTime(0.05, now + 0.006);
+  g2.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+  osc.connect(g1);
+  chime.connect(g2);
+  g1.connect(ctx.destination);
+  g2.connect(ctx.destination);
+
+  osc.start(now);
+  chime.start(now);
+  osc.stop(now + durationSec + 0.03);
+  chime.stop(now + 0.16);
+}
+
 export function playSonodrumTone(freq, durationSec = 1.6) {
   const ctx = getAudioContext();
   if (!ctx || !freq) return;
@@ -185,6 +219,8 @@ export function playMelodyPreview(notes, optionsOrBpm = 110, onStep = null, onDo
         if (n.pitch) {
           if (toneStyle === 'sonodrum') {
             playSonodrumTone(pitchToFreq(n.pitch), Math.max(0.7, durSec * 1.4));
+          } else if (toneStyle === 'xylophone') {
+            playXylophoneTone(pitchToFreq(n.pitch), Math.max(0.5, durSec * 1.1));
           } else {
             playReferenceTone(pitchToFreq(n.pitch), durSec * 0.9);
           }

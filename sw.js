@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tono-v6';
+const CACHE_NAME = 'tono-v7';
 const ASSETS = [
   './',
   './index.html',

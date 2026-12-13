@@ -1,15 +1,29 @@
-import { GUITAR_CHORDS, SONODRUM_PRESETS, SONGS } from './src/data.mjs';
+import {
+  GUITAR_CHORDS,
+  HARMONICA_C_HOLES,
+  SAX_FINGERINGS,
+  SONODRUM_PRESETS,
+  SONGS,
+  TRUMPET_VALVES,
+  VIOLIN_STRINGS,
+  XYLOPHONE_BARS
+} from './src/data.mjs';
 import {
   formatChordLabel,
   formatNoteName,
   formatPitchShort,
+  mapPitchToHarmonica,
+  mapPitchToSax,
   mapPitchToSonodrum,
+  mapPitchToTrumpet,
+  mapPitchToViolin,
   matchesPracticeNote,
   mergeImportedSongs,
   parseAbcSong,
   parseChordPro,
   pitchToFreq,
   suggestCapo,
+  suggestHarmonicaTranspose,
   suggestSonodrumTranspose,
   transposeChord,
   transposeChordPro,
@@ -19,16 +33,23 @@ import {
 import { detectDefaultLang, t, tCategory } from './src/i18n.mjs';
 import {
   renderGuitarChordSvg,
+  renderHarmonicaSvg,
   renderPianoChordSvg,
   renderRecorderSvg,
+  renderSaxSvg,
   renderSonodrumSvg,
-  renderStaffSvg
+  renderStaffSvg,
+  renderTrumpetSvg,
+  renderUkuleleChordSvg,
+  renderViolinSvg,
+  renderXylophoneSvg
 } from './src/renderers.mjs';
 import {
   playChordAccompaniment,
   playMelodyPreview,
   playReferenceTone,
   playSonodrumTone,
+  playXylophoneTone,
   startMicTuner,
   stopMelodyPreview
 } from './src/tuner.mjs';
@@ -50,6 +71,9 @@ const state = {
   guitarCapo: 0,
   sonodrumKey: prefs.sonodrumKey || 'C',
   sonodrumSize: prefs.sonodrumSize || 15,
+  trumpetShift: prefs.trumpetShift !== undefined ? prefs.trumpetShift : 2,
+  saxShift: prefs.saxShift !== undefined ? prefs.saxShift : 9,
+  xyloChromatic: Boolean(prefs.xyloChromatic),
   lang: prefs.lang || detectDefaultLang(typeof navigator !== 'undefined' ? navigator.language : 'de'),
   recorderSystem: prefs.recorderSystem || 'baroque',
   notation: prefs.notation || 'intl', // 'intl' | 'de'
@@ -123,7 +147,10 @@ function savePrefs() {
       playChords: state.playChords,
       recorderSystem: state.recorderSystem,
       sonodrumKey: state.sonodrumKey,
-      sonodrumSize: state.sonodrumSize
+      sonodrumSize: state.sonodrumSize,
+      trumpetShift: state.trumpetShift,
+      saxShift: state.saxShift,
+      xyloChromatic: state.xyloChromatic
     })
   );
 }
@@ -273,6 +300,8 @@ function applyStaticTranslations() {
     const p = btn.dataset.preset;
     if (p === 'chromatic') btn.textContent = tr('presetChromatic');
     else if (p === 'guitar') btn.textContent = tr('presetGuitar');
+    else if (p === 'ukulele') btn.textContent = tr('presetUkulele');
+    else if (p === 'violin') btn.textContent = tr('presetViolin');
     else if (p === 'recorder') btn.textContent = tr('presetRecorder');
     else if (p === 'sonodrum') btn.textContent = tr('presetSonodrum');
   });
@@ -407,17 +436,21 @@ function highlightPlayingStep(idx, notes) {
   if (!detailEl) return;
 
   detailEl
-    .querySelectorAll('.staff-note.playing, .recorder-card.playing, .drum-card.playing, .lyric-seg.playing, .melody-chip.playing, .diagram-card.playing')
+    .querySelectorAll('.staff-note.playing, .recorder-card.playing, .drum-card.playing, .wind-card.playing, .lyric-seg.playing, .melody-chip.playing, .diagram-card.playing')
     .forEach((el) => el.classList.remove('playing'));
 
   const liveStatus = document.getElementById('live-piano-status');
   const liveWrap = document.getElementById('live-piano-wrap');
   const liveDrumWrap = document.getElementById('live-drum-wrap');
+  const liveXyloWrap = document.getElementById('live-xylo-wrap');
 
   if (idx < 0 || !notes || !notes[idx]) {
     if (liveStatus) liveStatus.textContent = tr('livePianoHint');
     if (liveDrumWrap) {
       liveDrumWrap.innerHTML = renderSonodrumSvg(getCurrentSonodrumPreset(), null, state.notation);
+    }
+    if (liveXyloWrap) {
+      liveXyloWrap.innerHTML = renderXylophoneSvg(XYLOPHONE_BARS, null, state.xyloChromatic, state.notation);
     }
     return;
   }
@@ -436,6 +469,15 @@ function highlightPlayingStep(idx, notes) {
   const drumCard = detailEl.querySelector(`[data-drum-idx="${idx}"]`);
   if (drumCard) {
     drumCard.classList.add('playing');
+  }
+
+  const windCard = detailEl.querySelector(`[data-wind-idx="${idx}"]`);
+  if (windCard) {
+    windCard.classList.add('playing');
+  }
+
+  if (liveXyloWrap) {
+    liveXyloWrap.innerHTML = renderXylophoneSvg(XYLOPHONE_BARS, note.pitch, state.xyloChromatic, state.notation);
   }
 
   if (liveDrumWrap) {
@@ -511,9 +553,15 @@ function renderSongDetail() {
 
     <div class="instrument-tabs">
       <button type="button" class="inst-btn ${state.instrument === 'guitar' ? 'active' : ''}" data-inst="guitar">${esc(tr('instGuitar'))}</button>
+      <button type="button" class="inst-btn ${state.instrument === 'ukulele' ? 'active' : ''}" data-inst="ukulele">${esc(tr('instUkulele'))}</button>
       <button type="button" class="inst-btn ${state.instrument === 'piano' ? 'active' : ''}" data-inst="piano">${esc(tr('instPiano'))}</button>
       <button type="button" class="inst-btn ${state.instrument === 'recorder' ? 'active' : ''}" data-inst="recorder">${esc(tr('instRecorder'))}</button>
       <button type="button" class="inst-btn ${state.instrument === 'sonodrum' ? 'active' : ''}" data-inst="sonodrum">${esc(tr('instSonodrum'))}</button>
+      <button type="button" class="inst-btn ${state.instrument === 'xylophone' ? 'active' : ''}" data-inst="xylophone">${esc(tr('instXylophone'))}</button>
+      <button type="button" class="inst-btn ${state.instrument === 'violin' ? 'active' : ''}" data-inst="violin">${esc(tr('instViolin'))}</button>
+      <button type="button" class="inst-btn ${state.instrument === 'harmonica' ? 'active' : ''}" data-inst="harmonica">${esc(tr('instHarmonica'))}</button>
+      <button type="button" class="inst-btn ${state.instrument === 'trumpet' ? 'active' : ''}" data-inst="trumpet">${esc(tr('instTrumpet'))}</button>
+      <button type="button" class="inst-btn ${state.instrument === 'sax' ? 'active' : ''}" data-inst="sax">${esc(tr('instSax'))}</button>
     </div>
 
     <div class="controls-bar">
@@ -586,6 +634,7 @@ function renderSongDetail() {
       }
     </div>`;
 
+    html += `<p class="muted" style="margin-bottom:10px">${esc(tr('guitarSizeHint'))}</p>`;
     html += `<h3>${esc(tr('guitarChordsHead'))}</h3>`;
     html += `<div class="diagrams-grid">${
       uniqueChords.length
@@ -794,9 +843,199 @@ function renderSongDetail() {
         })
         .join('')}</div>`;
     }
+  } else if (state.instrument === 'ukulele') {
+    html += `<h3>${esc(tr('ukuleleChordsHead'))}</h3>`;
+    html += `<div class="diagrams-grid">${
+      uniqueChords.length
+        ? uniqueChords
+            .map(
+              (c) =>
+                `<div class="diagram-card" data-guitar-chord="${esc(c)}" data-sound-chord="${esc(c)}">${renderUkuleleChordSvg(
+                  c,
+                  state.notation
+                )}</div>`
+            )
+            .join('')
+        : `<p class="muted">${esc(tr('noChords'))}</p>`
+    }</div>`;
+    html += `<h3>${esc(tr('progressionHead'))}</h3><div class="lyrics-sheet">${
+      processed.kind === 'abc' ? renderAbcChordLines(processed.data) : renderChordProLines(processed.data)
+    }</div>`;
+  } else if (state.instrument === 'trumpet') {
+    html += `<div class="sonodrum-bar">
+      <div class="control-group">
+        <button type="button" class="small-btn ${state.trumpetShift === 2 ? 'active' : ''}" data-trumpet-shift="2">${esc(tr('trumpetModeBb'))}</button>
+        <button type="button" class="small-btn ${state.trumpetShift === 0 ? 'active' : ''}" data-trumpet-shift="0">${esc(tr('trumpetModeC'))}</button>
+      </div>
+    </div>`;
+    if (processed.kind === 'abc') {
+      html += `<h3>${esc(tr('trumpetHead'))}</h3>`;
+      html += `<div class="wind-strip">${processed.data.notes
+        .map((n, idx) => {
+          const mapped = mapPitchToTrumpet(n.pitch, TRUMPET_VALVES, state.trumpetShift);
+          const activeClass = idx === state.playingNoteIdx ? 'playing' : '';
+          return `<div class="wind-card ${activeClass}" data-wind-idx="${idx}" data-note-pitch="${esc(n.pitch)}">${
+            mapped
+              ? renderTrumpetSvg(mapped.writtenPitch, mapped.valves, n.lyric, state.notation)
+              : `<span>${esc(formatPitchShort(n.pitch, state.notation))}</span>`
+          }</div>`;
+        })
+        .join('')}</div>`;
+    } else {
+      html += `<h3>${esc(tr('chordFlowHead'))}</h3><div class="lyrics-sheet">${renderChordProLines(processed.data)}</div>`;
+    }
+  } else if (state.instrument === 'sax') {
+    html += `<div class="sonodrum-bar">
+      <div class="control-group">
+        <button type="button" class="small-btn ${state.saxShift === 9 ? 'active' : ''}" data-sax-shift="9">${esc(tr('saxAlto'))}</button>
+        <button type="button" class="small-btn ${state.saxShift === 2 ? 'active' : ''}" data-sax-shift="2">${esc(tr('saxTenor'))}</button>
+      </div>
+    </div>`;
+    if (processed.kind === 'abc') {
+      html += `<h3>${esc(tr('saxHead'))}</h3>`;
+      html += `<div class="wind-strip">${processed.data.notes
+        .map((n, idx) => {
+          const mapped = mapPitchToSax(n.pitch, SAX_FINGERINGS, state.saxShift);
+          const activeClass = idx === state.playingNoteIdx ? 'playing' : '';
+          return `<div class="wind-card ${activeClass}" data-wind-idx="${idx}" data-note-pitch="${esc(n.pitch)}">${
+            mapped
+              ? renderSaxSvg(mapped.writtenPitch, mapped.fingering, n.lyric, state.notation)
+              : `<span>${esc(formatPitchShort(n.pitch, state.notation))}</span>`
+          }</div>`;
+        })
+        .join('')}</div>`;
+    } else {
+      html += `<h3>${esc(tr('chordFlowHead'))}</h3><div class="lyrics-sheet">${renderChordProLines(processed.data)}</div>`;
+    }
+  } else if (state.instrument === 'violin') {
+    html += `<p class="muted" style="margin-bottom:10px">${esc(tr('violinSizeHint'))}</p>`;
+    if (processed.kind === 'abc') {
+      html += `<h3>${esc(tr('violinHead'))}</h3>`;
+      html += `<div class="wind-strip">${processed.data.notes
+        .map((n, idx) => {
+          const mapped = mapPitchToViolin(n.pitch, VIOLIN_STRINGS);
+          const activeClass = idx === state.playingNoteIdx ? 'playing' : '';
+          return `<div class="wind-card ${activeClass}" data-wind-idx="${idx}" data-note-pitch="${esc(n.pitch)}">${renderViolinSvg(
+            mapped,
+            n.lyric,
+            state.notation
+          )}</div>`;
+        })
+        .join('')}</div>`;
+    } else {
+      html += `<h3>${esc(tr('chordFlowHead'))}</h3><div class="lyrics-sheet">${renderChordProLines(processed.data)}</div>`;
+    }
+  } else if (state.instrument === 'harmonica') {
+    const autoHarm = processed.kind === 'abc' ? suggestHarmonicaTranspose(processed.data.notes, HARMONICA_C_HOLES) : null;
+    if (autoHarm && autoHarm.currentMisses > 0) {
+      html += `<div class="sonodrum-bar">
+        <span>${esc(tr('harmonicaOffScaleWarn', { count: autoHarm.currentMisses }))}</span>
+        ${
+          autoHarm.shift !== 0 && autoHarm.bestMisses < autoHarm.currentMisses
+            ? `<button type="button" id="btn-harm-autotrans" class="capo-tip-btn" data-shift="${autoHarm.shift}">
+                ${esc(tr('harmonicaAutoTranspose', { shift: autoHarm.shift > 0 ? `+${autoHarm.shift}` : `${autoHarm.shift}` }))}
+              </button>`
+            : ''
+        }
+      </div>`;
+    }
+    if (processed.kind === 'abc') {
+      html += `<h3>${esc(tr('harmonicaHead'))}</h3>`;
+      html += `<div class="wind-strip">${processed.data.notes
+        .map((n, idx) => {
+          const mapped = mapPitchToHarmonica(n.pitch, HARMONICA_C_HOLES);
+          const activeClass = idx === state.playingNoteIdx ? 'playing' : '';
+          if (!mapped) {
+            return `<div class="wind-card offscale ${activeClass}" data-wind-idx="${idx}" data-note-pitch="${esc(n.pitch)}">
+              <strong>-</strong>
+              <div class="drum-note-sub">${esc(formatPitchShort(n.pitch, state.notation))}</div>
+              <div class="drum-lyric-sub">${esc(n.lyric || tr('sonodrumOffScaleTag'))}</div>
+            </div>`;
+          }
+          return `<div class="wind-card ${activeClass}" data-wind-idx="${idx}" data-note-pitch="${esc(mapped.pitch)}">${renderHarmonicaSvg(
+            mapped,
+            n.lyric,
+            state.notation
+          )}</div>`;
+        })
+        .join('')}</div>`;
+    } else {
+      html += `<h3>${esc(tr('chordFlowHead'))}</h3><div class="lyrics-sheet">${renderChordProLines(processed.data)}</div>`;
+    }
+  } else if (state.instrument === 'xylophone') {
+    html += `<div class="sonodrum-bar">
+      <div class="control-group">
+        <button type="button" class="small-btn ${!state.xyloChromatic ? 'active' : ''}" data-xylo-mode="diatonic">${esc(tr('xyloDiatonic'))}</button>
+        <button type="button" class="small-btn ${state.xyloChromatic ? 'active' : ''}" data-xylo-mode="chromatic">${esc(tr('xyloChromatic'))}</button>
+      </div>
+    </div>`;
+    html += `<h3>${esc(tr('xyloLiveHead'))}</h3>`;
+    html += `<div id="live-xylo-wrap" class="xylo-wrap">${renderXylophoneSvg(
+      XYLOPHONE_BARS,
+      null,
+      state.xyloChromatic,
+      state.notation
+    )}</div>`;
+    if (processed.kind === 'abc') {
+      html += `<h3>${esc(tr('xyloSheetHead'))}</h3><div class="melody-chips">${processed.data.notes
+        .map(
+          (n, idx) =>
+            `<button type="button" class="melody-chip" data-melody-idx="${idx}" data-xylo-note="${esc(n.pitch)}">${esc(
+              formatPitchShort(n.pitch, state.notation)
+            )}${n.lyric ? ` (${esc(n.lyric)})` : ''}</button>`
+        )
+        .join('')}</div>`;
+    }
   }
 
   detailEl.innerHTML = html;
+
+  detailEl.querySelectorAll('[data-trumpet-shift]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.trumpetShift = Number(btn.dataset.trumpetShift);
+      savePrefs();
+      renderSongDetail();
+    });
+  });
+
+  detailEl.querySelectorAll('[data-sax-shift]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.saxShift = Number(btn.dataset.saxShift);
+      savePrefs();
+      renderSongDetail();
+    });
+  });
+
+  detailEl.querySelectorAll('[data-xylo-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.xyloChromatic = btn.dataset.xyloMode === 'chromatic';
+      savePrefs();
+      renderSongDetail();
+    });
+  });
+
+  document.getElementById('btn-harm-autotrans')?.addEventListener('click', (e) => {
+    stopAllPlaybackAndPractice();
+    const shift = Number(e.currentTarget.dataset.shift) || 0;
+    state.transpose = Math.max(-6, Math.min(6, state.transpose + shift));
+    renderSongDetail();
+  });
+
+  document.getElementById('live-xylo-wrap')?.addEventListener('click', (e) => {
+    const bar = e.target.closest('[data-xylo-pitch]');
+    if (!bar) return;
+    playXylophoneTone(pitchToFreq(bar.dataset.xyloPitch), 1.1);
+  });
+
+  detailEl.querySelectorAll('[data-xylo-note]').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      playXylophoneTone(pitchToFreq(chip.dataset.xyloNote), 1.0);
+      const idx = Number(chip.dataset.melodyIdx);
+      if (!Number.isNaN(idx) && processed.kind === 'abc') {
+        highlightPlayingStep(idx, processed.data.notes);
+      }
+    });
+  });
 
   // Bind Sonodrum controls & delegated clicks
   detailEl.querySelectorAll('[data-drum-key]').forEach((btn) => {
@@ -966,7 +1205,12 @@ function renderSongDetail() {
       countIn: state.countIn,
       loop: state.loopMelody,
       playChords: state.playChords,
-      toneStyle: state.instrument === 'sonodrum' ? 'sonodrum' : 'default',
+      toneStyle:
+        state.instrument === 'sonodrum'
+          ? 'sonodrum'
+          : state.instrument === 'xylophone'
+            ? 'xylophone'
+            : 'default',
       onCountIn: (beat) => {
         state.countInBeat = beat;
         const badge = document.getElementById('countin-badge');
@@ -1109,7 +1353,11 @@ function renderSongDetail() {
     el.addEventListener('click', () => {
       playReferenceTone(pitchToFreq(el.dataset.notePitch), 0.7);
       const idxAttr =
-        el.dataset.staffNoteIdx ?? el.dataset.recorderIdx ?? el.dataset.melodyIdx ?? el.dataset.lyricIdx;
+        el.dataset.staffNoteIdx ??
+        el.dataset.recorderIdx ??
+        el.dataset.melodyIdx ??
+        el.dataset.lyricIdx ??
+        el.dataset.windIdx;
       if (idxAttr !== undefined && processed.kind === 'abc') {
         highlightPlayingStep(Number(idxAttr), processed.data.notes);
       }
@@ -1137,6 +1385,18 @@ function getTunerPresets() {
       { label: `G3 (${tr('stringLabel', { n: 3 })})`, freq: 196.0 },
       { label: `${bName}3 (${tr('stringLabel', { n: 2 })})`, freq: 246.94 },
       { label: `E4 (${tr('stringLabel', { n: 1 })})`, freq: 329.63 }
+    ],
+    ukulele: [
+      { label: `G4 (${tr('stringLabel', { n: 4 })})`, freq: 392.0 },
+      { label: `C4 (${tr('stringLabel', { n: 3 })})`, freq: 261.63 },
+      { label: `E4 (${tr('stringLabel', { n: 2 })})`, freq: 329.63 },
+      { label: `A4 (${tr('stringLabel', { n: 1 })})`, freq: 440.0 }
+    ],
+    violin: [
+      { label: `G3 (${tr('stringLabel', { n: 4 })})`, freq: 196.0 },
+      { label: `D4 (${tr('stringLabel', { n: 3 })})`, freq: 293.66 },
+      { label: `A4 (${tr('stringLabel', { n: 2 })})`, freq: 440.0 },
+      { label: `E5 (${tr('stringLabel', { n: 1 })})`, freq: 659.25 }
     ],
     recorder: [
       { label: tr('soundingC'), freq: 523.25 },

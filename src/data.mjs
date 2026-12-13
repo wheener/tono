@@ -728,3 +728,174 @@ export const SONODRUM_PRESETS = {
     [-1, -1, -1, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1]
   )
 };
+
+/**
+ * Standard Ukulele chords (G-C-E-A tuning): frets [G4, C4, E4, A4] and fingers.
+ */
+export const UKULELE_CHORDS = {
+  C: { frets: [0, 0, 0, 3], fingers: [0, 0, 0, 3] },
+  'C#': { frets: [1, 1, 1, 4], fingers: [1, 1, 1, 4], barre: { fret: 1, from: 0, to: 3 } },
+  D: { frets: [2, 2, 2, 0], fingers: [1, 2, 3, 0] },
+  Eb: { frets: [0, 3, 3, 1], fingers: [0, 2, 3, 1] },
+  E: { frets: [1, 4, 0, 2], fingers: [1, 4, 0, 2] },
+  F: { frets: [2, 0, 1, 0], fingers: [2, 0, 1, 0] },
+  'F#': { frets: [3, 1, 2, 1], fingers: [3, 1, 2, 1], barre: { fret: 1, from: 1, to: 3 } },
+  G: { frets: [0, 2, 3, 2], fingers: [0, 1, 3, 2] },
+  'G#': { frets: [5, 3, 4, 3], fingers: [3, 1, 2, 1], barre: { fret: 3, from: 1, to: 3 } },
+  Ab: { frets: [5, 3, 4, 3], fingers: [3, 1, 2, 1], barre: { fret: 3, from: 1, to: 3 } },
+  A: { frets: [2, 1, 0, 0], fingers: [2, 1, 0, 0] },
+  Bb: { frets: [3, 2, 1, 1], fingers: [3, 2, 1, 1], barre: { fret: 1, from: 2, to: 3 } },
+  B: { frets: [4, 3, 2, 2], fingers: [3, 2, 1, 1], barre: { fret: 2, from: 2, to: 3 } },
+
+  Cm: { frets: [0, 3, 3, 3], fingers: [0, 1, 2, 3] },
+  'C#m': { frets: [1, 4, 4, 4], fingers: [1, 2, 3, 4] },
+  Dm: { frets: [2, 2, 1, 0], fingers: [2, 3, 1, 0] },
+  Ebm: { frets: [3, 3, 2, 1], fingers: [3, 4, 2, 1] },
+  Em: { frets: [0, 4, 3, 2], fingers: [0, 3, 2, 1] },
+  Fm: { frets: [1, 0, 1, 3], fingers: [1, 0, 2, 4] },
+  'F#m': { frets: [2, 1, 2, 0], fingers: [2, 1, 3, 0] },
+  Gm: { frets: [0, 2, 3, 1], fingers: [0, 2, 3, 1] },
+  'G#m': { frets: [1, 3, 4, 2], fingers: [1, 3, 4, 2] },
+  Am: { frets: [2, 0, 0, 0], fingers: [2, 0, 0, 0] },
+  Bbm: { frets: [3, 1, 1, 1], fingers: [3, 1, 1, 1], barre: { fret: 1, from: 1, to: 3 } },
+  Bm: { frets: [4, 2, 2, 2], fingers: [3, 1, 1, 1], barre: { fret: 2, from: 1, to: 3 } },
+
+  C7: { frets: [0, 0, 0, 1], fingers: [0, 0, 0, 1] },
+  'C#7': { frets: [1, 1, 1, 2], fingers: [1, 1, 1, 2], barre: { fret: 1, from: 0, to: 3 } },
+  D7: { frets: [2, 2, 2, 3], fingers: [1, 1, 1, 2], barre: { fret: 2, from: 0, to: 3 } },
+  Eb7: { frets: [3, 3, 3, 4], fingers: [1, 1, 1, 2], barre: { fret: 3, from: 0, to: 3 } },
+  E7: { frets: [1, 2, 0, 2], fingers: [1, 2, 0, 3] },
+  F7: { frets: [2, 3, 1, 0], fingers: [2, 3, 1, 0] },
+  'F#7': { frets: [3, 4, 2, 4], fingers: [2, 3, 1, 4] },
+  G7: { frets: [0, 2, 1, 2], fingers: [0, 2, 1, 3] },
+  'G#7': { frets: [1, 3, 2, 3], fingers: [1, 3, 2, 4] },
+  Ab7: { frets: [1, 3, 2, 3], fingers: [1, 3, 2, 4] },
+  A7: { frets: [0, 1, 0, 0], fingers: [0, 1, 0, 0] },
+  Bb7: { frets: [1, 2, 1, 1], fingers: [1, 2, 1, 1], barre: { fret: 1, from: 0, to: 3 } },
+  B7: { frets: [2, 3, 2, 2], fingers: [1, 2, 1, 1], barre: { fret: 2, from: 0, to: 3 } },
+
+  Cmaj7: { frets: [0, 0, 0, 2], fingers: [0, 0, 0, 2] },
+  Fmaj7: { frets: [2, 4, 1, 3], fingers: [2, 4, 1, 3] },
+  G6: { frets: [0, 2, 0, 2], fingers: [0, 1, 0, 2] }
+};
+
+/**
+ * Trumpet valve combinations [valve1, valve2, valve3] keyed by written treble-clef pitch (F#3..C6).
+ */
+export const TRUMPET_VALVES = {
+  'F#3': [1, 1, 1],
+  G3: [1, 0, 1],
+  'G#3': [0, 1, 1],
+  A3: [1, 1, 0],
+  Bb3: [1, 0, 0],
+  B3: [0, 1, 0],
+  C4: [0, 0, 0],
+  'C#4': [1, 1, 1],
+  D4: [1, 0, 1],
+  Eb4: [0, 1, 1],
+  E4: [1, 1, 0],
+  F4: [1, 0, 0],
+  'F#4': [0, 1, 0],
+  G4: [0, 0, 0],
+  'G#4': [0, 1, 1],
+  A4: [1, 1, 0],
+  Bb4: [1, 0, 0],
+  B4: [0, 1, 0],
+  C5: [0, 0, 0],
+  'C#5': [1, 1, 0],
+  D5: [1, 0, 0],
+  Eb5: [0, 1, 0],
+  E5: [0, 0, 0],
+  F5: [1, 0, 0],
+  'F#5': [0, 1, 0],
+  G5: [0, 0, 0],
+  'G#5': [0, 1, 1],
+  A5: [1, 1, 0],
+  Bb5: [1, 0, 0],
+  B5: [0, 1, 0],
+  C6: [0, 0, 0]
+};
+
+/**
+ * Saxophone standard fingerings keyed by written pitch (C4..C6).
+ * Format: { keys: [oct, L1, L2, L3, R1, R2, R3], extra: '' | 'C#' | 'Eb' | 'G#' | 'sideBb' }
+ */
+export const SAX_FINGERINGS = {
+  C4: { keys: [0, 1, 1, 1, 1, 1, 1], extra: 'C' },
+  'C#4': { keys: [0, 1, 1, 1, 1, 1, 1], extra: 'C#' },
+  D4: { keys: [0, 1, 1, 1, 1, 1, 1], extra: '' },
+  Eb4: { keys: [0, 1, 1, 1, 1, 1, 1], extra: 'Eb' },
+  E4: { keys: [0, 1, 1, 1, 1, 1, 0], extra: '' },
+  F4: { keys: [0, 1, 1, 1, 1, 0, 0], extra: '' },
+  'F#4': { keys: [0, 1, 1, 1, 0, 1, 0], extra: '' },
+  G4: { keys: [0, 1, 1, 1, 0, 0, 0], extra: '' },
+  'G#4': { keys: [0, 1, 1, 1, 0, 0, 0], extra: 'G#' },
+  A4: { keys: [0, 1, 1, 0, 0, 0, 0], extra: '' },
+  Bb4: { keys: [0, 1, 0, 0, 1, 0, 0], extra: '' },
+  B4: { keys: [0, 1, 0, 0, 0, 0, 0], extra: '' },
+  C5: { keys: [0, 0, 1, 0, 0, 0, 0], extra: '' },
+  'C#5': { keys: [0, 0, 0, 0, 0, 0, 0], extra: '' },
+  D5: { keys: [1, 1, 1, 1, 1, 1, 1], extra: '' },
+  Eb5: { keys: [1, 1, 1, 1, 1, 1, 1], extra: 'Eb' },
+  E5: { keys: [1, 1, 1, 1, 1, 1, 0], extra: '' },
+  F5: { keys: [1, 1, 1, 1, 1, 0, 0], extra: '' },
+  'F#5': { keys: [1, 1, 1, 1, 0, 1, 0], extra: '' },
+  G5: { keys: [1, 1, 1, 1, 0, 0, 0], extra: '' },
+  'G#5': { keys: [1, 1, 1, 1, 0, 0, 0], extra: 'G#' },
+  A5: { keys: [1, 1, 1, 0, 0, 0, 0], extra: '' },
+  Bb5: { keys: [1, 1, 0, 0, 1, 0, 0], extra: '' },
+  B5: { keys: [1, 1, 0, 0, 0, 0, 0], extra: '' },
+  C6: { keys: [1, 0, 1, 0, 0, 0, 0], extra: '' }
+};
+
+/**
+ * Children's Violin (1/4, 1/2, 3/4, 4/4) open strings: G3, D4, A4, E5.
+ */
+export const VIOLIN_STRINGS = [
+  { name: 'G', pitch: 'G3', midi: 55 },
+  { name: 'D', pitch: 'D4', midi: 62 },
+  { name: 'A', pitch: 'A4', midi: 69 },
+  { name: 'E', pitch: 'E5', midi: 76 }
+];
+
+/**
+ * Standard 10-hole C Major Richter Diatonic Harmonica layout.
+ */
+export const HARMONICA_C_HOLES = [
+  { hole: 1, blow: 'C4', blowMidi: 60, draw: 'D4', drawMidi: 62 },
+  { hole: 2, blow: 'E4', blowMidi: 64, draw: 'G4', drawMidi: 67 },
+  { hole: 3, blow: 'G4', blowMidi: 67, draw: 'B4', drawMidi: 71 },
+  { hole: 4, blow: 'C5', blowMidi: 72, draw: 'D5', drawMidi: 74 },
+  { hole: 5, blow: 'E5', blowMidi: 76, draw: 'F5', drawMidi: 77 },
+  { hole: 6, blow: 'G5', blowMidi: 79, draw: 'A5', drawMidi: 81 },
+  { hole: 7, blow: 'C6', blowMidi: 84, draw: 'B5', drawMidi: 83 },
+  { hole: 8, blow: 'E6', blowMidi: 88, draw: 'D6', drawMidi: 86 },
+  { hole: 9, blow: 'G6', blowMidi: 91, draw: 'F6', drawMidi: 89 },
+  { hole: 10, blow: 'C7', blowMidi: 96, draw: 'A6', drawMidi: 93 }
+];
+
+/**
+ * Colorful Orff-style Xylophone / Glockenspiel bars (C4..G5).
+ */
+export const XYLOPHONE_BARS = [
+  { pitch: 'C4', midi: 60, note: 'C', color: '#dc2626', sharp: false },
+  { pitch: 'C#4', midi: 61, note: 'C#', color: '#334155', sharp: true },
+  { pitch: 'D4', midi: 62, note: 'D', color: '#ea580c', sharp: false },
+  { pitch: 'Eb4', midi: 63, note: 'Eb', color: '#334155', sharp: true },
+  { pitch: 'E4', midi: 64, note: 'E', color: '#eab308', sharp: false },
+  { pitch: 'F4', midi: 65, note: 'F', color: '#16a34a', sharp: false },
+  { pitch: 'F#4', midi: 66, note: 'F#', color: '#334155', sharp: true },
+  { pitch: 'G4', midi: 67, note: 'G', color: '#0284c7', sharp: false },
+  { pitch: 'G#4', midi: 68, note: 'G#', color: '#334155', sharp: true },
+  { pitch: 'A4', midi: 69, note: 'A', color: '#2563eb', sharp: false },
+  { pitch: 'Bb4', midi: 70, note: 'Bb', color: '#334155', sharp: true },
+  { pitch: 'B4', midi: 71, note: 'B', color: '#7c3aed', sharp: false },
+  { pitch: 'C5', midi: 72, note: 'C', color: '#dc2626', sharp: false },
+  { pitch: 'C#5', midi: 73, note: 'C#', color: '#334155', sharp: true },
+  { pitch: 'D5', midi: 74, note: 'D', color: '#ea580c', sharp: false },
+  { pitch: 'Eb5', midi: 75, note: 'Eb', color: '#334155', sharp: true },
+  { pitch: 'E5', midi: 76, note: 'E', color: '#eab308', sharp: false },
+  { pitch: 'F5', midi: 77, note: 'F', color: '#16a34a', sharp: false },
+  { pitch: 'F#5', midi: 78, note: 'F#', color: '#334155', sharp: true },
+  { pitch: 'G5', midi: 79, note: 'G', color: '#0284c7', sharp: false }
+];

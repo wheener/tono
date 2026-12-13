@@ -938,3 +938,84 @@ body.stand-mode .container {
   color: #334155;
   margin-top: 2px;
 }
+
+.instrument-tabs {
+  gap: 6px;
+}
+
+.inst-btn {
+  flex: 1 1 112px;
+  padding: 9px 10px;
+  font-size: 0.92rem;
+}
+
+.wind-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.wind-card {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 6px 4px;
+  min-width: 78px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+
+.wind-card.playing {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 3px #fde68a;
+  transform: translateY(-2px);
+}
+
+.wind-card.offscale {
+  background: #fef2f2;
+  border: 1px dashed #fca5a5;
+  color: #991b1b;
+}
+
+.trumpet-svg {
+  width: 84px;
+  height: auto;
+}
+
+.sax-svg {
+  width: 74px;
+  height: auto;
+}
+
+.violin-svg {
+  width: 88px;
+  height: auto;
+}
+
+.harmonica-svg {
+  width: 114px;
+  height: auto;
+}
+
+.xylo-wrap {
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 16px;
+  overflow-x: auto;
+}
+
+.xylo-svg {
+  width: 100%;
+  min-width: 440px;
+  height: auto;
+  display: block;
+}
+
+.xylo-bar {
+  cursor: pointer;
+}

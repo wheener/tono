@@ -761,3 +761,119 @@ export function suggestSonodrumTranspose(notes, preset) {
     totalNotes: list.length
   };
 }
+
+/**
+ * Maps a sounding pitch to a written Bb Trumpet (or solo C) pitch and valve array.
+ */
+export function mapPitchToTrumpet(soundingPitch, trumpetValvesMap, shiftSemitones = 2) {
+  const midi = pitchToMidi(soundingPitch);
+  if (midi === null) return null;
+  let writtenMidi = midi + shiftSemitones;
+  while (writtenMidi < 54) writtenMidi += 12; // F#3 min
+  while (writtenMidi > 84) writtenMidi -= 12; // C6 max
+  const writtenPitch = midiToPitch(writtenMidi);
+  const valves = trumpetValvesMap[writtenPitch] || null;
+  return valves ? { writtenPitch, valves } : null;
+}
+
+/**
+ * Maps a sounding pitch to a written Alto Eb (+9) or Tenor Bb (+2) Saxophone fingering.
+ * Keeps written pitch within playable range C4 (60) .. C6 (84).
+ */
+export function mapPitchToSax(soundingPitch, saxFingeringsMap, shiftSemitones = 9) {
+  const midi = pitchToMidi(soundingPitch);
+  if (midi === null) return null;
+  let writtenMidi = midi + shiftSemitones;
+  while (writtenMidi < 60) writtenMidi += 12;
+  while (writtenMidi > 84) writtenMidi -= 12;
+  const writtenPitch = midiToPitch(writtenMidi);
+  const fingering = saxFingeringsMap[writtenPitch] || null;
+  return fingering ? { writtenPitch, fingering } : null;
+}
+
+/**
+ * Maps a written pitch (G3..B5) to 1st-position Children's Violin string & finger.
+ * Strings: 0=G3(55), 1=D4(62), 2=A4(69), 3=E5(76).
+ */
+export function mapPitchToViolin(pitch, violinStrings) {
+  let midi = pitchToMidi(pitch);
+  if (midi === null || !Array.isArray(violinStrings)) return null;
+  while (midi < 55) midi += 12;
+  while (midi > 83) midi -= 12;
+
+  let stringIdx = 0;
+  for (let i = violinStrings.length - 1; i >= 0; i--) {
+    if (midi >= violinStrings[i].midi) {
+      stringIdx = i;
+      break;
+    }
+  }
+  const semitone = midi - violinStrings[stringIdx].midi; // 0..7
+  const fingerMap = [0, 1, 1, 2, 2, 3, 3, 4];
+  return {
+    stringIdx,
+    stringName: violinStrings[stringIdx].name,
+    semitone,
+    finger: fingerMap[semitone] ?? 4,
+    pitch: midiToPitch(midi)
+  };
+}
+
+/**
+ * Maps a pitch to a C-major Richter diatonic Harmonica (holes 1..10, blow or draw).
+ */
+export function mapPitchToHarmonica(pitch, holes) {
+  const midi = pitchToMidi(pitch);
+  if (midi === null || !Array.isArray(holes)) return null;
+
+  for (const h of holes) {
+    if (h.blowMidi === midi) return { hole: h.hole, action: 'blow', pitch: h.blow, octaveAdjusted: false };
+    if (h.drawMidi === midi) return { hole: h.hole, action: 'draw', pitch: h.draw, octaveAdjusted: false };
+  }
+
+  // Fallback to same pitch class in playable middle range (prefer blow/draw in holes 1..7)
+  const pc = ((midi % 12) + 12) % 12;
+  const candidates = [];
+  for (const h of holes) {
+    if (((h.blowMidi % 12) + 12) % 12 === pc) {
+      candidates.push({ hole: h.hole, action: 'blow', pitch: h.blow, dist: Math.abs(h.blowMidi - midi) });
+    }
+    if (((h.drawMidi % 12) + 12) % 12 === pc) {
+      candidates.push({ hole: h.hole, action: 'draw', pitch: h.draw, dist: Math.abs(h.drawMidi - midi) });
+    }
+  }
+  if (candidates.length === 0) return null;
+  candidates.sort((a, b) => a.dist - b.dist);
+  return { hole: candidates[0].hole, action: candidates[0].action, pitch: candidates[0].pitch, octaveAdjusted: true };
+}
+
+/**
+ * Suggests smallest transposition (-6..+6) so a song fits the C-major Harmonica cleanly.
+ */
+export function suggestHarmonicaTranspose(notes, holes) {
+  const list = Array.isArray(notes) ? notes.filter((n) => n && n.pitch) : [];
+  if (list.length === 0) return { shift: 0, currentMisses: 0, bestMisses: 0 };
+
+  const countMisses = (shift) => {
+    let misses = 0;
+    let exacts = 0;
+    for (const n of list) {
+      const m = mapPitchToHarmonica(transposeNote(n.pitch, shift), holes);
+      if (!m) misses++;
+      else if (!m.octaveAdjusted) exacts++;
+    }
+    return { shift, misses, exacts };
+  };
+
+  const base = countMisses(0);
+  if (base.misses === 0) return { shift: 0, currentMisses: 0, bestMisses: 0 };
+
+  let best = base;
+  for (const s of [1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6]) {
+    const res = countMisses(s);
+    if (res.misses < best.misses || (res.misses === best.misses && res.exacts > best.exacts && best.misses > 0)) {
+      best = res;
+    }
+  }
+  return { shift: best.shift, currentMisses: base.misses, bestMisses: best.misses };
+}

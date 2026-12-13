@@ -3,7 +3,7 @@
  * and Treble-clef Sheet Music.
  */
 
-import { GUITAR_CHORDS, PIANO_CHORDS, RECORDER_FINGERINGS } from './data.mjs';
+import { GUITAR_CHORDS, PIANO_CHORDS, RECORDER_FINGERINGS, UKULELE_CHORDS } from './data.mjs';
 import {
   formatChordLabel,
   formatNoteName,
@@ -438,6 +438,259 @@ export function renderSonodrumSvg(preset, activePitch = null, notation = 'intl')
     svg += `<text x="${x}" y="${y + 15}" text-anchor="middle" font-size="8.5" font-weight="700" fill="${subFill}">${esc(noteLabel)}</text>`;
     svg += `</g>`;
   });
+
+  svg += `</svg>`;
+  return svg;
+}
+
+/**
+ * Renders a 4-string Ukulele chord diagram (G-C-E-A).
+ */
+export function renderUkuleleChordSvg(chordName, notation = 'intl') {
+  const key = normalizeChordName(chordName);
+  const displayLabel = formatChordLabel(key, notation);
+  const chord = UKULELE_CHORDS[key];
+  if (!chord) {
+    return `<svg viewBox="0 0 110 145" class="chord-svg" aria-label="${esc(displayLabel)}">
+      <rect x="4" y="4" width="102" height="137" rx="10" fill="#f8fafc" stroke="#cbd5e1"/>
+      <text x="55" y="65" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">${esc(displayLabel)}</text>
+      <text x="55" y="88" text-anchor="middle" font-size="11" fill="#64748b">-</text>
+    </svg>`;
+  }
+
+  const pos = chord.frets.filter((f) => f > 0);
+  const maxFret = pos.length ? Math.max(...pos) : 4;
+  const minFret = pos.length ? Math.min(...pos) : 1;
+  const baseFret = maxFret > 5 ? minFret : 1;
+
+  const left = 24;
+  const top = 34;
+  const width = 62;
+  const height = 92;
+  const sGap = width / 3;
+  const fGap = height / 4;
+
+  let svg = `<svg viewBox="0 0 110 145" class="chord-svg" role="img" aria-label="Ukulele ${esc(displayLabel)}">`;
+  svg += `<text x="55" y="17" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">${esc(displayLabel)}</text>`;
+
+  if (baseFret === 1) {
+    svg += `<rect x="${left - 1}" y="${top - 3}" width="${width + 2}" height="5" fill="#1e293b" rx="1"/>`;
+  } else {
+    svg += `<text x="${left - 7}" y="${top + fGap * 0.65}" text-anchor="end" font-size="11" font-weight="700" fill="#475569">${baseFret}</text>`;
+  }
+
+  for (let r = 0; r <= 4; r++) {
+    const y = top + r * fGap;
+    svg += `<line x1="${left}" y1="${y}" x2="${left + width}" y2="${y}" stroke="#94a3b8" stroke-width="1.4"/>`;
+  }
+  for (let s = 0; s < 4; s++) {
+    const x = left + s * sGap;
+    svg += `<line x1="${x}" y1="${top}" x2="${x}" y2="${top + height}" stroke="#475569" stroke-width="1.6"/>`;
+  }
+
+  if (chord.barre) {
+    const rel = chord.barre.fret - baseFret + 1;
+    if (rel >= 1 && rel <= 4) {
+      const y = top + (rel - 0.5) * fGap;
+      svg += `<line x1="${left + chord.barre.from * sGap}" y1="${y}" x2="${left + chord.barre.to * sGap}" y2="${y}" stroke="#2563eb" stroke-width="12" stroke-linecap="round" opacity="0.88"/>`;
+    }
+  }
+
+  for (let s = 0; s < 4; s++) {
+    const fret = chord.frets[s];
+    const finger = chord.fingers[s];
+    const x = left + s * sGap;
+    if (fret === 0) {
+      svg += `<circle cx="${x}" cy="${top - 10}" r="4" fill="none" stroke="#16a34a" stroke-width="1.8"/>`;
+    } else if (fret > 0) {
+      const y = top + (fret - baseFret + 0.5) * fGap;
+      svg += `<circle cx="${x}" cy="${y}" r="6.5" fill="#2563eb"/>`;
+      if (finger > 0) {
+        svg += `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">${finger}</text>`;
+      }
+    }
+  }
+
+  svg += `</svg>`;
+  return svg;
+}
+
+/**
+ * Renders a 3-valve Trumpet fingering card.
+ */
+export function renderTrumpetSvg(writtenPitch, valves, lyric = '', notation = 'intl') {
+  const label = formatPitchShort(writtenPitch, notation);
+  const v = Array.isArray(valves) ? valves : [0, 0, 0];
+  let svg = `<svg viewBox="0 0 84 114" class="trumpet-svg" role="img" aria-label="Trompete ${esc(label)}">`;
+  svg += `<text x="42" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">${esc(label)}</text>`;
+  svg += `<rect x="10" y="34" width="64" height="36" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>`;
+
+  const xs = [24, 42, 60];
+  xs.forEach((x, idx) => {
+    const pressed = v[idx] === 1;
+    svg += `<circle cx="${x}" cy="52" r="7.5" fill="${pressed ? '#2563eb' : '#ffffff'}" stroke="${pressed ? '#1d4ed8' : '#64748b'}" stroke-width="1.8"/>`;
+    svg += `<text x="${x}" y="55.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="${pressed ? '#ffffff' : '#475569'}">${idx + 1}</text>`;
+  });
+
+  if (lyric) {
+    svg += `<text x="42" y="96" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">${esc(lyric)}</text>`;
+  }
+  svg += `</svg>`;
+  return svg;
+}
+
+/**
+ * Renders a Saxophone fingering diagram (octave key + 6 main keys + extra pinky key).
+ */
+export function renderSaxSvg(writtenPitch, fingering, lyric = '', notation = 'intl') {
+  const label = formatPitchShort(writtenPitch, notation);
+  const keys = fingering?.keys || [0, 0, 0, 0, 0, 0, 0];
+  const extra = fingering?.extra || '';
+  let svg = `<svg viewBox="0 0 74 176" class="sax-svg" role="img" aria-label="Saxophon ${esc(label)}">`;
+  svg += `<text x="37" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">${esc(label)}</text>`;
+  svg += `<rect x="24" y="24" width="26" height="122" rx="11" fill="#fef3c7" stroke="#b45309" stroke-width="1.4"/>`;
+  svg += `<line x1="26" y1="84" x2="48" y2="84" stroke="#d97706" stroke-width="1" stroke-dasharray="2,2"/>`;
+
+  // Octave key (top left)
+  svg += `<circle cx="13" cy="36" r="5" fill="${keys[0] ? '#2563eb' : '#ffffff'}" stroke="#334155" stroke-width="1.5"/>`;
+  svg += `<text x="13" y="49" text-anchor="middle" font-size="7.5" font-weight="700" fill="#64748b">OK</text>`;
+
+  // 6 main keys
+  const ys = [36, 52, 68, 96, 112, 128];
+  ys.forEach((y, idx) => {
+    const closed = keys[idx + 1] === 1;
+    svg += `<circle cx="37" cy="${y}" r="5.5" fill="${closed ? '#1e293b' : '#ffffff'}" stroke="#334155" stroke-width="1.5"/>`;
+  });
+
+  if (extra) {
+    svg += `<rect x="53" y="76" width="18" height="16" rx="4" fill="#2563eb"/>`;
+    svg += `<text x="62" y="87" text-anchor="middle" font-size="8" font-weight="800" fill="#ffffff">${esc(extra)}</text>`;
+  }
+
+  if (lyric) {
+    svg += `<text x="37" y="164" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">${esc(lyric)}</text>`;
+  }
+  svg += `</svg>`;
+  return svg;
+}
+
+/**
+ * Renders a 1st-position Children's Violin fingerboard diagram (G-D-A-E).
+ */
+export function renderViolinSvg(mapped, lyric = '', notation = 'intl') {
+  const label = mapped ? formatPitchShort(mapped.pitch, notation) : '--';
+  let svg = `<svg viewBox="0 0 92 152" class="violin-svg" role="img" aria-label="Geige ${esc(label)}">`;
+  svg += `<text x="46" y="16" text-anchor="middle" font-size="13" font-weight="800" fill="#0f172a">${esc(label)}</text>`;
+
+  const left = 18;
+  const top = 32;
+  const w = 56;
+  const h = 92;
+  const sGap = w / 3;
+  const names = ['G', 'D', 'A', 'E'];
+
+  svg += `<rect x="${left - 4}" y="${top}" width="${w + 8}" height="${h}" rx="4" fill="#334155"/>`;
+  svg += `<rect x="${left - 4}" y="${top - 3}" width="${w + 8}" height="5" rx="1" fill="#0f172a"/>`;
+
+  for (let s = 0; s < 4; s++) {
+    const x = left + s * sGap;
+    svg += `<line x1="${x}" y1="${top}" x2="${x}" y2="${top + h}" stroke="#e2e8f0" stroke-width="${1.9 - s * 0.25}"/>`;
+    svg += `<text x="${x}" y="${top + h + 13}" text-anchor="middle" font-size="9" font-weight="700" fill="#475569">${names[s]}</text>`;
+  }
+
+  if (mapped) {
+    const x = left + mapped.stringIdx * sGap;
+    if (mapped.semitone === 0) {
+      svg += `<circle cx="${x}" cy="${top - 9}" r="4.5" fill="none" stroke="#16a34a" stroke-width="2"/>`;
+    } else {
+      const y = top + (mapped.semitone / 7.5) * (h - 10) + 6;
+      svg += `<circle cx="${x}" cy="${y}" r="7.5" fill="#f59e0b" stroke="#ffffff" stroke-width="1.5"/>`;
+      svg += `<text x="${x}" y="${y + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">${mapped.finger}</text>`;
+    }
+  }
+
+  if (lyric) {
+    svg += `<text x="46" y="148" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">${esc(lyric)}</text>`;
+  }
+  svg += `</svg>`;
+  return svg;
+}
+
+/**
+ * Renders a 10-hole C Major Harmonica card highlighting the active hole + blow/draw arrow.
+ */
+export function renderHarmonicaSvg(mapped, lyric = '', notation = 'intl') {
+  const label = mapped ? formatPitchShort(mapped.pitch, notation) : '--';
+  const isBlow = mapped?.action === 'blow';
+  let svg = `<svg viewBox="0 0 116 96" class="harmonica-svg" role="img" aria-label="Mundharmonika ${esc(label)}">`;
+  svg += `<text x="58" y="15" text-anchor="middle" font-size="12" font-weight="800" fill="#0f172a">${esc(label)}</text>`;
+
+  // 10 compact holes
+  for (let h = 1; h <= 10; h++) {
+    const x = 6 + (h - 1) * 10.5;
+    const active = mapped && mapped.hole === h;
+    const fill = active ? (isBlow ? '#2563eb' : '#d97706') : '#f1f5f9';
+    svg += `<rect x="${x}" y="26" width="9" height="22" rx="2" fill="${fill}" stroke="#475569" stroke-width="1"/>`;
+    svg += `<text x="${x + 4.5}" y="41" text-anchor="middle" font-size="8" font-weight="800" fill="${active ? '#ffffff' : '#334155'}">${h}</text>`;
+  }
+
+  if (mapped) {
+    const arrow = isBlow ? '↑' : '↓';
+    const badgeColor = isBlow ? '#2563eb' : '#d97706';
+    svg += `<text x="58" y="68" text-anchor="middle" font-size="13" font-weight="800" fill="${badgeColor}">${mapped.hole} ${arrow}</text>`;
+  }
+  if (lyric) {
+    svg += `<text x="58" y="88" text-anchor="middle" font-size="10" font-weight="600" fill="#334155">${esc(lyric)}</text>`;
+  }
+  svg += `</svg>`;
+  return svg;
+}
+
+/**
+ * Renders colorful Xylophone / Glockenspiel bars (diatonic C major or chromatic).
+ */
+export function renderXylophoneSvg(bars, activePitch = null, chromatic = false, notation = 'intl') {
+  const list = (bars || []).filter((b) => chromatic || !b.sharp);
+  const naturals = list.filter((b) => !b.sharp);
+  const sharps = list.filter((b) => b.sharp);
+  const activeMidi = activePitch ? pitchToMidi(activePitch) : null;
+
+  const barW = 36;
+  const gap = 5;
+  const totalW = naturals.length * (barW + gap) + 12;
+  const topY = chromatic ? 64 : 18;
+  const svgH = topY + 136;
+
+  let svg = `<svg viewBox="0 0 ${totalW} ${svgH}" class="xylo-svg" role="img" aria-label="Xylophon">`;
+
+  naturals.forEach((b, idx) => {
+    const x = 8 + idx * (barW + gap);
+    const barH = Math.round(122 - idx * 4.2);
+    const isActive = activeMidi !== null && b.midi === activeMidi;
+    const label = formatNoteName(b.note, notation);
+
+    svg += `<g class="xylo-bar ${isActive ? 'active' : ''}" data-xylo-pitch="${esc(b.pitch)}" data-note-pitch="${esc(b.pitch)}">`;
+    svg += `<rect x="${x}" y="${topY}" width="${barW}" height="${barH}" rx="6" fill="${b.color}" stroke="${isActive ? '#0f172a' : '#ffffff'}" stroke-width="${isActive ? '3.5' : '1.5'}" opacity="${activeMidi !== null && !isActive ? '0.78' : '1'}"/>`;
+    svg += `<text x="${x + barW / 2}" y="${topY + barH - 12}" text-anchor="middle" font-size="13" font-weight="800" fill="#ffffff">${esc(label)}</text>`;
+    if (isActive) {
+      svg += `<circle cx="${x + barW / 2}" cy="${topY + 22}" r="7" fill="#ffffff"/>`;
+    }
+    svg += `</g>`;
+  });
+
+  if (chromatic) {
+    sharps.forEach((b) => {
+      const natIdx = naturals.findIndex((n) => n.midi > b.midi);
+      if (natIdx <= 0) return;
+      const x = 8 + natIdx * (barW + gap) - (barW * 0.72) / 2 - gap / 2;
+      const isActive = activeMidi !== null && b.midi === activeMidi;
+      const label = formatNoteName(b.note, notation);
+      svg += `<g class="xylo-bar ${isActive ? 'active' : ''}" data-xylo-pitch="${esc(b.pitch)}" data-note-pitch="${esc(b.pitch)}">`;
+      svg += `<rect x="${x}" y="12" width="${Math.round(barW * 0.72)}" height="46" rx="5" fill="${isActive ? '#f59e0b' : '#334155'}" stroke="#0f172a" stroke-width="${isActive ? '2.5' : '1'}"/>`;
+      svg += `<text x="${x + Math.round(barW * 0.72) / 2}" y="42" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">${esc(label)}</text>`;
+      svg += `</g>`;
+    });
+  }
 
   svg += `</svg>`;
   return svg;

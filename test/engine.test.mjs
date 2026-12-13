@@ -1,7 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { GUITAR_CHORDS, PIANO_CHORDS, RECORDER_FINGERINGS, SONODRUM_PRESETS, SONGS } from '../src/data.mjs';
+import {
+  GUITAR_CHORDS,
+  HARMONICA_C_HOLES,
+  PIANO_CHORDS,
+  RECORDER_FINGERINGS,
+  SAX_FINGERINGS,
+  SONODRUM_PRESETS,
+  SONGS,
+  TRUMPET_VALVES,
+  UKULELE_CHORDS,
+  VIOLIN_STRINGS,
+  XYLOPHONE_BARS
+} from '../src/data.mjs';
 import { STRINGS, detectDefaultLang, t, tCategory } from '../src/i18n.mjs';
 import {
   detectPitchYIN,
@@ -9,12 +21,17 @@ import {
   formatNoteName,
   formatPitchShort,
   freqToNoteInfo,
+  mapPitchToHarmonica,
+  mapPitchToSax,
   mapPitchToSonodrum,
+  mapPitchToTrumpet,
+  mapPitchToViolin,
   matchesPracticeNote,
   mergeImportedSongs,
   parseAbcSong,
   parseChordPro,
   suggestCapo,
+  suggestHarmonicaTranspose,
   suggestSonodrumTranspose,
   transposeChord,
   transposeNote,
@@ -22,10 +39,16 @@ import {
 } from '../src/engine.mjs';
 import {
   renderGuitarChordSvg,
+  renderHarmonicaSvg,
   renderPianoChordSvg,
   renderRecorderSvg,
+  renderSaxSvg,
   renderSonodrumSvg,
-  renderStaffSvg
+  renderStaffSvg,
+  renderTrumpetSvg,
+  renderUkuleleChordSvg,
+  renderViolinSvg,
+  renderXylophoneSvg
 } from '../src/renderers.mjs';
 
 test('parseAbcSong extracts title, key, notes, chords, and lyrics', () => {
@@ -257,4 +280,53 @@ test('Sonodrum presets, Jianpu mapping, auto-transpose, and SVG renderer work cl
   assert.ok(drumSvg.endsWith('</svg>'));
   assert.ok(!drumSvg.includes('NaN') && !drumSvg.includes('undefined'));
   assert.ok(drumSvg.includes('>H<'));
+});
+
+test('Ukulele, Trumpet, Saxophone, Violin, Harmonica, and Xylophone mappings and SVGs work cleanly', () => {
+  for (const song of SONGS) {
+    const parsed = parseAbcSong(song.abc);
+    for (const ch of parsed.uniqueChords) {
+      assert.ok(UKULELE_CHORDS[ch], `Missing ukulele chord ${ch} in ${song.id}`);
+    }
+    for (const n of parsed.notes) {
+      assert.ok(mapPitchToTrumpet(n.pitch, TRUMPET_VALVES, 2), `Trumpet Bb missing ${n.pitch}`);
+      assert.ok(mapPitchToSax(n.pitch, SAX_FINGERINGS, 9), `Alto Sax Eb missing ${n.pitch}`);
+      assert.ok(mapPitchToSax(n.pitch, SAX_FINGERINGS, 2), `Tenor Sax Bb missing ${n.pitch}`);
+      assert.ok(mapPitchToViolin(n.pitch, VIOLIN_STRINGS), `Violin missing ${n.pitch}`);
+    }
+  }
+
+  const trBb = mapPitchToTrumpet('C4', TRUMPET_VALVES, 2);
+  assert.equal(trBb.writtenPitch, 'D4');
+  assert.deepEqual(trBb.valves, [1, 0, 1]);
+
+  const saxEb = mapPitchToSax('C4', SAX_FINGERINGS, 9);
+  assert.equal(saxEb.writtenPitch, 'A4');
+
+  const vlnA = mapPitchToViolin('A4', VIOLIN_STRINGS);
+  assert.equal(vlnA.stringName, 'A');
+  assert.equal(vlnA.finger, 0);
+
+  const harmC = mapPitchToHarmonica('C4', HARMONICA_C_HOLES);
+  assert.equal(harmC.hole, 1);
+  assert.equal(harmC.action, 'blow');
+  assert.equal(mapPitchToHarmonica('F#4', HARMONICA_C_HOLES), null);
+
+  const tannenbaum = parseAbcSong(SONGS.find((s) => s.id === 'oh-tannenbaum').abc);
+  const harmSuggest = suggestHarmonicaTranspose(tannenbaum.notes, HARMONICA_C_HOLES);
+  assert.ok(harmSuggest.currentMisses > 0);
+  assert.equal(harmSuggest.bestMisses, 0);
+
+  const svgs = [
+    renderUkuleleChordSvg('F', 'de'),
+    renderTrumpetSvg(trBb.writtenPitch, trBb.valves, 'test', 'de'),
+    renderSaxSvg(saxEb.writtenPitch, saxEb.fingering, 'test', 'de'),
+    renderViolinSvg(vlnA, 'test', 'de'),
+    renderHarmonicaSvg(harmC, 'test', 'de'),
+    renderXylophoneSvg(XYLOPHONE_BARS, 'G4', true, 'de')
+  ];
+  for (const svg of svgs) {
+    assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>'));
+    assert.ok(!svg.includes('NaN') && !svg.includes('undefined'));
+  }
 });
