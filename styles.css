@@ -138,7 +138,7 @@ body {
 
 .workspace-grid {
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 340px 1fr;
   gap: 16px;
   align-items: start;
 }
@@ -156,6 +156,7 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 14px;
+  min-width: 0;
 }
 
 .song-list {
@@ -167,20 +168,27 @@ body {
   gap: 6px;
   max-height: 70vh;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .song-item {
-  width: 100%;
+  width: auto;
+  min-width: 0;
   text-align: left;
   border: 1px solid transparent;
   background: #f8fafc;
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 10px 10px;
   cursor: pointer;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+}
+
+.song-item > div {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .song-item:hover {
@@ -194,23 +202,31 @@ body {
 
 .song-item-title {
   font-weight: 700;
-  font-size: 0.96rem;
+  font-size: 0.94rem;
   display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .song-item-meta {
   font-size: 0.8rem;
   color: var(--muted);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .badge {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
-  padding: 3px 8px;
+  padding: 3px 7px;
   border-radius: 999px;
   background: #e2e8f0;
   color: #334155;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .badge-pop {
@@ -727,10 +743,13 @@ body.stand-mode .container {
   display: flex;
   align-items: stretch;
   gap: 4px;
+  width: 100%;
+  min-width: 0;
 }
 
 .song-item-row .song-item {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .fav-btn {
@@ -741,6 +760,7 @@ body.stand-mode .container {
   padding: 0 10px;
   font-size: 1.05rem;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .fav-btn.active {
