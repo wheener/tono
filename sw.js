@@ -1,9 +1,9 @@
-const CACHE_NAME = 'tono-v7';
+const CACHE_NAME = 'tono-v8';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css',
-  './app.js',
+  './styles.css?v=8',
+  './app.js?v=8',
   './manifest.json',
   './icon.svg',
   './src/data.mjs',
@@ -16,7 +16,15 @@ const ASSETS = [
 self.addEventListener('install', (event) => {
   self.skipWaiting();
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        ASSETS.map((url) =>
+          fetch(new Request(url, { cache: 'reload' })).then((res) => {
+            if (res && res.status === 200) return cache.put(url, res);
+          })
+        )
+      )
+    )
   );
 });
 
@@ -34,7 +42,8 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(event.request)
       .then((networkRes) => {
-        if (networkRes && networkRes.ok) {
+        const len = networkRes.headers.get('content-length');
+        if (networkRes && networkRes.status === 200 && len !== '0') {
           const clone = networkRes.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
         }
