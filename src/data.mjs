@@ -254,7 +254,7 @@ L:1/4
 K:G
 "G" D | G3/4 G/4 G A | B3/4 B/4 B B | "D7" A B c | F A "G" G |
 w:O Tan-nen-baum, o Tan-nen-baum, wie treu sind dei-ne Blät-ter!
-"G" d/2 d/2 | B e2 d/2 d/2 | "C" c c2 c/2 c/2 | "D7" A d2 c/2 c/2 | "G" B B2 |
+"G" d/2 d/2 | B e d/2 d/2 | "C" c c c/2 c/2 | "D7" A d c/2 c/2 | "G" B B2 |
 w:Du grünst nicht nur zur Som-mers-zeit, nein, auch im Win-ter, wenn es schneit.`
   },
   {
@@ -304,10 +304,10 @@ w:auf die Er-de nie-der, wo wir Men-schen sind.`
 M:2/4
 L:1/4
 K:F
-"F" c | c A c | c A c | "C7" B G B | "F" A2 |
-w:Ihr Kin-der-lein, kom-met, oh kom-met doch all!
-"F" c | c A c | c A c | "C7" B G E | "F" F2 |
-w:Zur Krip-pe her kom-met in Beth-le-hems Stall.`
+"F" c/2 | c/2 A/2 c | c/2 A/2 c | "C7" B/2 G/2 B | "F" A3/2 c/2 |
+w:Ihr Kin-der-lein, kom-met, oh kom-met doch all! Zur
+"F" c/2 A/2 c | c/2 A/2 c | "C7" B/2 G/2 E | "F" F3/2 |
+w:Krip-pe her kom-met in Beth-le-hems Stall.`
   },
   {
     id: 'jingle-bells',
@@ -444,7 +444,7 @@ L:1/4
 K:C
 "C" C2 C2 | C3/2 D/2 E2 | E3/2 D/2 E3/2 F/2 | G4 |
 w:Row, row, row your boat gen-tly down the stream.
-"C" c/2 c/2 c/2 G/2 G/2 G/2 | E/2 E/2 E/2 C/2 C/2 C/2 | "G" G3/2 F/2 E3/2 D/2 | "C" C4 |
+"C" c/2 c/2 c G/2 G/2 G | E/2 E/2 E C/2 C/2 C | "G" G3/2 F/2 E3/2 D/2 | "C" C4 |
 w:Mer-ri-ly, mer-ri-ly, mer-ri-ly, mer-ri-ly, life is but a dream.`
   },
   {
@@ -506,9 +506,9 @@ w:am Him-mel hell und klar, der Wald steht schwarz und schwei-get. *`
 M:4/4
 L:1/4
 K:C
-"C" C E G | "C" C E G | "F" A F "C" G E | "G" D2 D2 |
+"C" C E G2 | "C" C E G2 | "F" A F "C" G E | "G" D2 D2 |
 w:Muss i denn, muss i denn zum Städ-te-le hin-aus,
-"G" D F A | "C" G E C | "G" D E F D | "C" C4 |
+"G" D F A2 | "C" G E C2 | "G" D E F D | "C" C4 |
 w:Städ-te-le hin-aus, und du, mein Schatz, bleibst hier!`
   },
   {
@@ -538,7 +538,7 @@ w:I once was lost, * but now am found, was blind, but now * I * see.`
 M:4/4
 L:1/4
 K:C
-"C" C/2 D/2 | E G G A | G E C D | E E D C | "G" D3 D/2 |
+"C" C/2 D/2 | E G G A | G E C D | E E D C | "G" D3 z/2 D/2 |
 w:I came from A-la-ba-ma with my ban-jo on my knee, * I'm
 "C" E G G A | G E C D | "G" E E D D | "C" C3 |
 w:go-ing to Lou-i-si-a-na, my true love to see.
@@ -674,11 +674,11 @@ w:Gi-ckerl, Go-ckerl, dro-ben auf dem Mist!`
 M:4/4
 L:1/4
 K:C
-"C" C E G | "F" c A "C" G2 | "F" F F "C" E E | "G" D D "C" C2 |
+"C" C E G2 | "F" c A "C" G2 | "F" F F "C" E E | "G" D D "C" C2 |
 w:Al-le Vö-gel sind schon da, al-le Vö-gel, al-le!
 "G" D D E F | "C" E C G2 | "G" D D E F | "C" E C G2 |
 w:Welch ein Sin-gen, Mu-si-ziern, Pfei-fen, Zwit-schern, Ti-ri-liern!
-"C" C E G | "F" c A "C" G2 | "F" F F "C" E E | "G" D D "C" C2 |
+"C" C E G2 | "F" c A "C" G2 | "F" F F "C" E E | "G" D D "C" C2 |
 w:Früh-ling will nun ein-mar-schiern, kommt mit Sang und Schal-le.`
   },
   {
@@ -724,9 +724,9 @@ w:Es tanzt ein Bi-Ba-But-ze-mann al-lein!`
 M:4/4
 L:1/4
 K:C
-"C" G/2 G/2 E G | G/2 G/2 E G | "F" A A F A | "C" G4 |
+"C" G/2 G/2 E G2 | G/2 G/2 E G2 | "F" A A F A | "C" G4 |
 w:Auf der Mau-er, auf der Lau-er sitzt 'ne klei-ne Wan-ze!
-"G" F/2 F/2 D F | "C" E/2 E/2 C E | "G" D D G F | "C" E2 C2 |
+"G" F/2 F/2 D F2 | "C" E/2 E/2 C E2 | "G" D D G F | "C" E2 C2 |
 w:Seht euch nur die Wan-ze an, wie die Wan-ze tan-zen kann!`
   },
   {
@@ -740,9 +740,9 @@ w:Seht euch nur die Wan-ze an, wie die Wan-ze tan-zen kann!`
 M:3/4
 L:1/4
 K:C
-"C" E E E | D D C | "G" G G F | E2 D |
+"C" E E G | G E C | "G" D E F | E D2 |
 w:Schnee-flöck-chen, Weiß-röck-chen, wann kommst du ge-schneit?
-"C" E E E | D D C | "G" G G F | E2 "C" C |
+"C" G G G | "F" A "C" G E | "G" F E D | "C" E C2 |
 w:Du wohnst in den Wol-ken, dein Weg ist so weit.`
   },
   {
@@ -753,13 +753,13 @@ w:Du wohnst in den Wol-ken, dein Weg ist so weit.`
     type: 'abc',
     bpm: 112,
     abc: `T:Lasst uns froh und munter sein
-M:2/4
+M:4/4
 L:1/4
 K:F
-"F" C | F/2 F/2 G/2 G/2 | A2 F | "F" C | F/2 F/2 G/2 G/2 | A2 F |
-w:Lasst uns froh und mun-ter sein und uns recht von Her-zen freu'n!
-"F" c | A A "Bb" B B | "F" c c A c | "C7" B B A A | G G "F" F2 |
-w:Lus-tig, lus-tig, tra-la-la-la-la, bald ist Ni-ko-laus-a-bend da!`
+"F" C | F/2 F/2 G/2 G/2 A2 | F3 C | F/2 F/2 G/2 G/2 A2 | F3 c |
+w:Lasst uns froh und mun-ter sein und uns recht von Her-zen freu'n! Lus-
+"F" A A "Bb" B B | "F" c c A c | "C7" B B A A | G G "F" F2 |
+w:tig, lus-tig, tra-la-la-la-la, bald ist Ni-ko-laus-a-bend da!`
   },
   {
     id: 'london-bridge',
