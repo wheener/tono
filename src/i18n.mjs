@@ -22,6 +22,8 @@ export const STRINGS = {
     selectSong: 'Bitte ein Lied auswählen.',
     badgeMelody: 'Melodie + Akkorde',
     badgeChords: 'Akkordfolge',
+    mobileListShow: 'Lieder ({count}) ▾',
+    mobileListHide: 'Zuklappen ▴',
 
     catAlle: 'Alle',
     catFavoriten: '★ Favoriten',
@@ -179,6 +181,8 @@ export const STRINGS = {
     selectSong: 'Please select a song.',
     badgeMelody: 'Melody + Chords',
     badgeChords: 'Chords',
+    mobileListShow: 'Songs ({count}) ▾',
+    mobileListHide: 'Hide ▴',
 
     catAlle: 'All',
     catFavoriten: '★ Favorites',

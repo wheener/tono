@@ -82,6 +82,7 @@ const state = {
   loopMelody: Boolean(prefs.loopMelody),
   playChords: prefs.playChords !== undefined ? prefs.playChords : true,
   standMode: false,
+  mobileListCollapsed: true,
   wakeLockEnabled: false,
   wakeLockSentinel: null,
   playingNoteIdx: -1,
@@ -329,9 +330,24 @@ function applyStaticTranslations() {
   updateCustomFormatHint();
 }
 
+function updateMobileSongToggle() {
+  const panel = document.getElementById('song-list-panel');
+  const btn = document.getElementById('btn-mobile-songlist');
+  if (!panel || !btn) return;
+  panel.classList.toggle('mobile-collapsed', state.mobileListCollapsed);
+  const items = filteredSongs();
+  const current = allSongs().find((s) => s.id === state.selectedSongId) || items[0];
+  const titleText = current ? current.title : tr('selectSong');
+  const actionText = state.mobileListCollapsed
+    ? tr('mobileListShow', { count: items.length })
+    : tr('mobileListHide');
+  btn.innerHTML = `<span class="song-item-title">${esc(titleText)}</span><span class="badge">${esc(actionText)}</span>`;
+}
+
 function renderSongList() {
   const listEl = document.getElementById('song-list');
   const items = filteredSongs();
+  updateMobileSongToggle();
   if (items.length === 0) {
     listEl.innerHTML = `<li class="muted">${esc(tr('noSongsFound'))}</li>`;
     return;
@@ -366,6 +382,7 @@ function renderSongList() {
       state.guitarCapo = 0;
       state.practiceIdx = 0;
       state.practiceDone = false;
+      state.mobileListCollapsed = true;
       renderApp();
     });
   });
@@ -565,6 +582,16 @@ function renderSongDetail() {
     </div>
 
     <div class="controls-bar">
+      ${
+        processed.kind === 'abc'
+          ? `<div class="control-group">
+              <button type="button" id="btn-play-melody" class="play-hero-btn ${state.isPlayingMelody ? 'active' : ''}">
+                ${esc(state.isPlayingMelody ? tr('stop') : tr('playMelody'))}
+              </button>
+              <span id="countin-badge" class="countin-badge ${state.countInBeat ? '' : 'hidden'}">${esc(tr('countInBadge', { beat: state.countInBeat }))}</span>
+            </div>`
+          : ''
+      }
       <div class="control-group">
         <button type="button" id="btn-toggle-notes" class="small-btn ${state.showNotes ? 'active' : ''}">
           ${esc(state.showNotes ? tr('notesOn') : tr('notesOff'))}
@@ -593,10 +620,6 @@ function renderSongDetail() {
               <strong id="tempo-label">${state.tempoPct}% (${effectiveBpm} BPM)</strong>
             </div>
             <div class="control-group">
-              <button type="button" id="btn-play-melody" class="small-btn ${state.isPlayingMelody ? 'active' : ''}">
-                ${esc(state.isPlayingMelody ? tr('stop') : tr('playMelody'))}
-              </button>
-              <span id="countin-badge" class="countin-badge ${state.countInBeat ? '' : 'hidden'}">${esc(tr('countInBadge', { beat: state.countInBeat }))}</span>
               <button type="button" id="btn-toggle-countin" class="small-btn ${state.countIn ? 'active' : ''}">${esc(tr('countIn'))}</button>
               <button type="button" id="btn-toggle-loop" class="small-btn ${state.loopMelody ? 'active' : ''}">${esc(tr('loop'))}</button>
               <button type="button" id="btn-toggle-chords" class="small-btn ${state.playChords ? 'active' : ''}">${esc(tr('accompaniment'))}</button>
@@ -1693,8 +1716,14 @@ function initEvents() {
     }
   });
 
+  document.getElementById('btn-mobile-songlist')?.addEventListener('click', () => {
+    state.mobileListCollapsed = !state.mobileListCollapsed;
+    updateMobileSongToggle();
+  });
+
   document.getElementById('song-search').addEventListener('input', (e) => {
     state.search = e.target.value;
+    state.mobileListCollapsed = false;
     renderSongList();
   });
 
@@ -1702,6 +1731,7 @@ function initEvents() {
     const btn = e.target.closest('[data-cat]');
     if (!btn) return;
     state.category = btn.dataset.cat;
+    state.mobileListCollapsed = false;
     document.querySelectorAll('#category-pills .pill').forEach((p) => {
       p.classList.toggle('active', p === btn);
     });

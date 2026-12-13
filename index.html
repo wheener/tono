@@ -11,7 +11,7 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="apple-touch-icon" href="./icon.svg" />
-  <link rel="stylesheet" href="./styles.css?v=10" />
+  <link rel="stylesheet" href="./styles.css?v=11" />
 </head>
 <body>
   <header class="topbar">
@@ -23,13 +23,17 @@
       </div>
     </div>
     <nav class="main-nav" aria-label="Main navigation">
-      <button id="nav-songs" class="nav-btn active" type="button">Lieder</button>
-      <button id="nav-tuner" class="nav-btn" type="button">Stimmgerät</button>
-      <button id="nav-add" class="nav-btn nav-add" type="button">+ Eigenes Lied</button>
-      <button id="btn-lang" class="nav-btn" type="button" title="Sprache / Language">DE / EN</button>
-      <button id="btn-notation" class="nav-btn" type="button" title="Tonnamen umschalten">INT (B/Bb)</button>
-      <button id="btn-wakelock" class="nav-btn" type="button" title="Display wach halten">☀️ Wach halten</button>
-      <button id="btn-stand-mode" class="nav-btn" type="button" title="Notenständer">📖 Notenständer</button>
+      <div class="view-switch" role="tablist" aria-label="View mode">
+        <button id="nav-songs" class="view-tab active" type="button" role="tab">Lieder</button>
+        <button id="nav-tuner" class="view-tab" type="button" role="tab">Stimmgerät</button>
+      </div>
+      <div class="util-group">
+        <button id="nav-add" class="nav-btn nav-add" type="button">+ Eigenes Lied</button>
+        <button id="btn-lang" class="nav-btn" type="button" title="Sprache / Language">DE / EN</button>
+        <button id="btn-notation" class="nav-btn" type="button" title="Tonnamen umschalten">INT (B/Bb)</button>
+        <button id="btn-wakelock" class="nav-btn" type="button" title="Display wach halten">☀️ Wach halten</button>
+        <button id="btn-stand-mode" class="nav-btn" type="button" title="Notenständer">📖 Notenständer</button>
+      </div>
     </nav>
   </header>
 
@@ -55,7 +59,8 @@
       </div>
 
       <div class="workspace-grid">
-        <aside class="song-list-panel">
+        <aside id="song-list-panel" class="song-list-panel mobile-collapsed">
+          <button id="btn-mobile-songlist" class="mobile-list-toggle" type="button"></button>
           <ul id="song-list" class="song-list"></ul>
         </aside>
 
@@ -156,6 +161,6 @@
     </div>
   </div>
 
-  <script type="module" src="./app.js?v=10"></script>
+  <script type="module" src="./app.js?v=11"></script>
 </body>
 </html>
