@@ -1,8 +1,8 @@
-const CACHE_NAME = 'tono-v11';
+const CACHE_NAME = 'tono-v12';
 const ASSETS = [
   './',
   './index.html',
-  './styles.css?v=11',
+  './styles.css?v=12',
   './app.js?v=11',
   './manifest.json',
   './icon.svg',

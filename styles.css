@@ -191,14 +191,24 @@ body {
   display: none;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 980px), (max-height: 540px) {
   .topbar {
-    padding: 10px 12px;
-    gap: 8px;
+    padding: 6px 10px;
+    gap: 6px 10px;
+  }
+
+  .brand {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .brand-icon {
+    font-size: 1.25rem;
   }
 
   .brand h1 {
-    font-size: 1.12rem;
+    font-size: 1.05rem;
+    line-height: 1.1;
   }
 
   .subtitle {
@@ -206,16 +216,25 @@ body {
   }
 
   .main-nav {
-    width: 100%;
-    justify-content: space-between;
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
     gap: 6px;
+    flex-wrap: nowrap;
+  }
+
+  .view-tab {
+    padding: 4px 10px;
+    font-size: 0.8rem;
   }
 
   .util-group {
+    flex: 0 1 auto;
+    min-width: 0;
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    max-width: 100%;
+    gap: 4px;
   }
 
   .util-group::-webkit-scrollbar {
@@ -223,34 +242,79 @@ body {
   }
 
   .nav-btn {
-    padding: 5px 9px;
-    font-size: 0.78rem;
+    padding: 4px 8px;
+    font-size: 0.76rem;
     white-space: nowrap;
     flex-shrink: 0;
   }
 
   .container {
-    padding: 10px;
+    padding: 8px;
   }
 
   .search-bar-wrap {
-    padding: 10px;
-    margin-bottom: 10px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
   }
 
   #song-search {
-    padding: 8px 11px;
-    font-size: 0.94rem;
-    margin-bottom: 8px;
+    padding: 7px 10px;
+    font-size: 0.9rem;
+    margin-bottom: 6px;
   }
 
   .workspace-grid {
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 8px;
   }
 
   .song-list-panel {
-    padding: 8px 10px;
+    padding: 6px 10px;
+  }
+
+  .song-detail-panel {
+    padding: 10px;
+  }
+
+  .song-head {
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    gap: 6px;
+  }
+
+  .song-head h2 {
+    font-size: 1.15rem;
+  }
+
+  .instrument-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 5px;
+    margin-bottom: 8px;
+    padding-bottom: 2px;
+  }
+
+  .instrument-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .inst-btn {
+    flex: 0 0 auto;
+    padding: 6px 10px;
+    font-size: 0.84rem;
+    white-space: nowrap;
+  }
+
+  .controls-bar {
+    padding: 6px 8px;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+
+  .play-hero-btn {
+    padding: 7px 12px;
+    font-size: 0.88rem;
   }
 
   .mobile-list-toggle {
@@ -263,8 +327,8 @@ body {
     background: transparent;
     color: var(--text);
     font-weight: 700;
-    font-size: 0.94rem;
-    padding: 4px 2px;
+    font-size: 0.9rem;
+    padding: 3px 2px;
     cursor: pointer;
     text-align: left;
   }
@@ -274,8 +338,19 @@ body {
   }
 
   .song-list {
-    max-height: 220px;
-    margin-top: 8px;
+    max-height: 200px;
+    margin-top: 6px;
+  }
+}
+
+@media (max-width: 600px) {
+  .main-nav {
+    display: contents;
+  }
+
+  .util-group {
+    flex: 0 0 100%;
+    width: 100%;
   }
 }
 
@@ -857,8 +932,17 @@ body {
 
 /* STAND MODE */
 body.stand-mode .search-bar-wrap,
-body.stand-mode .song-list-panel {
+body.stand-mode .song-list-panel,
+body.stand-mode .info-banner,
+body.stand-mode .view-switch,
+body.stand-mode #nav-add,
+body.stand-mode #btn-lang,
+body.stand-mode #btn-notation {
   display: none;
+}
+
+body.stand-mode .topbar {
+  padding: 5px 12px;
 }
 
 body.stand-mode .workspace-grid {
@@ -867,6 +951,11 @@ body.stand-mode .workspace-grid {
 
 body.stand-mode .container {
   max-width: 1400px;
+  padding: 6px 10px;
+}
+
+body.stand-mode .song-detail-panel {
+  padding: 10px;
 }
 
 .song-item-row {
